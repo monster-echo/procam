@@ -95,8 +95,8 @@ struct GalleryPage {
   content() {
     Column() {
       Search({ value: this.query, placeholder: '搜索项目、部位或校验码' })
-        .height(36)
-        .borderRadius(18)
+        .height(40)
+        .borderRadius(20)
         .backgroundColor($r('app.color.fill_subtle'))
         .placeholderColor($r('app.color.text_tertiary'))
         .fontColor($r('app.color.text_primary'))

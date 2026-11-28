@@ -771,27 +771,6 @@ struct Index {
 
       Blank()
 
-      Row({ space: 5 }) {
-        Row()
-          .width(5)
-          .height(5)
-          .borderRadius(3)
-          .backgroundColor(this.store.settings.liveCapsuleEnabled ? '#30D158' : 'rgba(255,255,255,0.3)')
-        Text(this.store.settings.liveCapsuleEnabled ? '端侧就绪' : '飞行模式')
-          .fontSize(10)
-          .fontColor('rgba(255,255,255,0.72)')
-      }
-      .height(22)
-      .padding({ left: 9, right: 9 })
-      .borderRadius(11)
-      .backgroundColor('#1C1C1E')
-      .border({ width: 0.5, color: 'rgba(255,255,255,0.14)' })
-      .onClick(() => {
-        this.showCollab = true;
-      })
-
-      Blank()
-
       Row({ space: 8 }) {
         this.toolButton($r('app.media.ic_monitor'), false, true, () => {
           this.showCollab = true;
@@ -803,8 +782,8 @@ struct Index {
       }
     }
     .width('100%')
-    .height(50)
-    .padding({ left: 18, right: 18 })
+    .height(56)
+    .padding({ left: 16, right: 16 })
   }
 
   @Builder
@@ -837,9 +816,7 @@ struct Index {
           .width(12)
           .height(12)
           .fillColor('rgba(255,255,255,0.55)')
-        Text('端侧')
-          .fontSize(10)
-          .fontColor('rgba(255,255,255,0.48)')
+          .accessibilityText('端侧处理')
       }
       .onClick(() => {
         this.settingsPage = 'security';

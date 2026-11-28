@@ -72,7 +72,7 @@ struct AboutPage {
             Text('会教你拍、帮你拍、替你证明的鸿蒙原生相机')
               .fontSize(12)
               .fontColor($r('app.color.text_secondary'))
-            Text('AI 构图引导 · XMAGE 色卡 · 分布式监看 · 工程防伪水印')
+            Text('构图引导 · XMAGE 色卡 · 分布式监看 · 工程防伪水印')
               .fontSize(10.5)
               .fontColor($r('app.color.text_tertiary'))
               .textAlign(TextAlign.Center)
@@ -82,7 +82,7 @@ struct AboutPage {
 
           SectionLabel({ text: '核心能力' })
           Column({ space: 8 }) {
-            this.capability($r('app.media.ic_focus'), '端侧 AI 构图', '骨骼点与主体识别在 NPU 本地运行，给出方向箭头、文字与轻振动提示')
+            this.capability($r('app.media.ic_focus'), '端侧构图引导', '骨骼点与主体识别在 NPU 本地运行，给出方向箭头、文字与轻振动提示')
             this.capability($r('app.media.ic_color'), 'XMAGE / 胶片色卡', '40 款实时颜色矩阵，强度可调，直出与预览一致')
             this.capability($r('app.media.ic_watermark'), '工程防伪水印', '时间、定位、项目、部位与 HUKS 签名，离线可校验')
             this.capability($r('app.media.ic_monitor'), '多设备协同', '同账号平板 / 手表监看与遥控快门，点对点低延迟')

@@ -196,7 +196,7 @@ struct PhotoDetailPage {
 
             Column({ space: 6 }) {
               this.metaRow('拍摄时间', Formatters.dateTime(this.photo!.createdAt))
-              this.metaRow('拍摄模式', this.photo!.mode === 'watermark' ? '工程水印' : this.photo!.mode === 'pose' ? '姿势构图' : this.photo!.mode === 'color' ? 'XMAGE 色卡' : this.photo!.mode === 'pro' ? '专业模式' : 'AI 构图')
+              this.metaRow('拍摄模式', this.photo!.mode === 'watermark' ? '工程水印' : this.photo!.mode === 'pose' ? '姿势构图' : this.photo!.mode === 'color' ? 'XMAGE 色卡' : this.photo!.mode === 'pro' ? '专业模式' : '构图')
               this.metaRow('风格色卡', this.photo!.toneName)
               this.metaRow('分辨率', `${this.photo!.width} × ${this.photo!.height}`)
               this.metaRow('构图评分', `${this.photo!.compositionScore} 分`)
