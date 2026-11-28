@@ -1,0 +1,34 @@
+# Build outputs
+build/
+entry/build/
+entry/.preview/
+entry/.cxx/
+.preview/
+**/.cxx/
+*.hap
+*.app
+
+# Hvigor / IDE
+.hvigor/
+.idea/
+local.properties
+
+# Dependencies
+node_modules/
+oh_modules/
+node_modules/.cache/
+
+# Signing materials
+*.p7b
+*.p12
+*.cer
+*.csr
+*.keystore
+*.jks
+
+# Local machine
+.local/
+.DS_Store
+
+# Local test assets
+docs/screenshots/local/

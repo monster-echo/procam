@@ -1,0 +1,56 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "ProCam 构图大师主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "AI 构图引导与工程水印相机"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "ProCam 构图大师"
+    },
+    {
+      "name": "reason_camera",
+      "value": "用于实时取景、构图分析与拍摄照片"
+    },
+    {
+      "name": "reason_location",
+      "value": "仅在开启工程水印时记录拍摄地点，可随时关闭或改用手填地址"
+    },
+    {
+      "name": "reason_distributed_datasync",
+      "value": "用于同账号可信设备之间的双机无线监看与遥控快门"
+    },
+    {
+      "name": "quick_capture_name",
+      "value": "ProCam 光学速启"
+    },
+    {
+      "name": "quick_capture_desc",
+      "value": "构图、水印、色卡、监看一键直达"
+    },
+    {
+      "name": "site_checkin_name",
+      "value": "ProCam 工程打卡"
+    },
+    {
+      "name": "site_checkin_desc",
+      "value": "显示当前项目、今日打卡数与防伪签名状态"
+    },
+    {
+      "name": "shortcut_watermark",
+      "value": "工程水印打卡"
+    },
+    {
+      "name": "shortcut_verify",
+      "value": "校验照片真伪"
+    },
+    {
+      "name": "backup_desc",
+      "value": "备份 ProCam 本地项目与水印模板"
+    }
+  ]
+}

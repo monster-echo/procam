@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProCam</title>
+<style>
+/* ==========================================================================
+     1. Design Tokens — Pure Neutral Workbench + Optical Obsidian + HDS System
+     ========================================================================== */
+  :root {
+    --font-sans: "HarmonyOS Sans SC", "HarmonyOS Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "HarmonyOS Sans Condensed", ui-monospace, monospace;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Workbench Tokens — Light */
+    --wb-bg: #F4F4F5;
+    --wb-header-bg: #FFFFFF;
+    --wb-border: #E4E4E7;
+    --wb-text: #18181B;
+    --wb-text-sub: #71717A;
+    --wb-pill-bg: #F4F4F5;
+    --wb-pill-active: #FFFFFF;
+    --wb-pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --wb-btn-hover: #E4E4E7;
+    --wb-card-bg: #FFFFFF;
+    /* HDS Sheet & Native Component Tokens — Light */
+    --hds-canvas: #F2F2F7;
+    --hds-card: #FFFFFF;
+    --hds-elevated: #F4F4F5;
+    --hds-text-primary: #18181B;
+    --hds-text-secondary: #71717A;
+    --hds-text-tertiary: #A1A1AA;
+    --hds-divider: rgba(0, 0, 0, 0.08);
+    --hds-fill-subtle: rgba(0, 0, 0, 0.04);
+    --hds-fill-press: rgba(0, 0, 0, 0.08);
+    --hds-seg-track: rgba(0, 0, 0, 0.06);
+    --hds-seg-thumb: #FFFFFF;
+    --hds-toggle-off: #E4E4E7;
+    --hds-scrim: rgba(0, 0, 0, 0.36);
+    --hds-home-bar: rgba(24, 24, 27, 0.28);
+    /* ProCam Optical Darkroom Tokens (Always Dark on Camera Canvas) */
+    --cam-bg: #0A0A0A;
+    --cam-deck: #161618;
+    --cam-glass: rgba(255, 255, 255, 0.12);
+    --cam-glass-subtle: rgba(255, 255, 255, 0.07);
+    --cam-white: #FAFAFA;
+    --cam-muted: rgba(255, 255, 255, 0.55);
+    --cam-dim: rgba(255, 255, 255, 0.28);
+    --cam-hairline: rgba(255, 255, 255, 0.14);
+    /* Single Brand Accent: Optical Focus Amber + Semantic Micro States */
+    --focus-amber: #FFD60A;
+    --focus-amber-ink: #111111;
+    --focus-amber-ui: #D97706; /* High-contrast amber text for light sheets */
+    --signal-green: #30D158;
+    --signal-danger: #FF3B30;
+  }
+  [data-theme="dark"] {
+    /* Workbench Tokens — Dark (Zinc-950) */
+    --wb-bg: #09090B;
+    --wb-header-bg: #121215;
+    --wb-border: #27272A;
+    --wb-text: #FAFAFA;
+    --wb-text-sub: #A1A1AA;
+    --wb-pill-bg: #18181B;
+    --wb-pill-active: #27272A;
+    --wb-pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+    --wb-btn-hover: #27272A;
+    --wb-card-bg: #141417;
+    /* HDS Sheet & Native Component Tokens — Dark */
+    --hds-canvas: #000000;
+    --hds-card: #1C1C1E;
+    --hds-elevated: #2C2C2E;
+    --hds-text-primary: #FAFAFA;
+    --hds-text-secondary: #A1A1AA;
+    --hds-text-tertiary: #71717A;
+    --hds-divider: rgba(255, 255, 255, 0.10);
+    --hds-fill-subtle: rgba(255, 255, 255, 0.07);
+    --hds-fill-press: rgba(255, 255, 255, 0.12);
+    --hds-seg-track: rgba(255, 255, 255, 0.08);
+    --hds-seg-thumb: #2C2C2E;
+    --hds-toggle-off: #39393D;
+    --hds-scrim: rgba(0, 0, 0, 0.54);
+    --hds-home-bar: rgba(255, 255, 255, 0.36);
+    --focus-amber-ui: #FFD60A;
+  }  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }  html, body { min-height: 100vh; font-family: var(--font-sans); background-color: var(--wb-bg); color: var(--wb-text); -webkit-font-smoothing: antialiased; transition: background-color 0.25s ease, color 0.25s ease; overflow-x: hidden; }  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }  button, input, textarea { font-family: inherit; color: inherit; border: none; background: none; outline: none; }  button { cursor: pointer; user-select: none; transition: transform 0.16s var(--ease-spring), opacity 0.16s ease, background-color 0.18s ease; }  button:active { transform: scale(0.96); }  ::-webkit-scrollbar { width: 3px; height: 3px; }  ::-webkit-scrollbar-track { background: transparent; }  ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.25); border-radius: 999px; }
+
+  /* ==========================================================================
+     2. Workbench Header (Single-Row 52px, Pure Neutral shadcn Style)
+     ========================================================================== */  .wb-header { position: sticky; top: 0; z-index: 100; height: 52px; padding: 0 20px; background-color: var(--wb-header-bg); border-bottom: 1px solid var(--wb-border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }  .wb-brand { display: flex; align-items: center; gap: 10px; min-width: 140px; }  .wb-app-icon { width: 28px; height: 28px; border-radius: 7px; background: #18181B; border: 1px solid #27272A; display: flex; align-items: center; justify-content: center; color: #FAFAFA; flex-shrink: 0; }  .wb-app-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--wb-text); }  .wb-segments { display: inline-flex; align-items: center; padding: 3px; height: 34px; border-radius: 999px; background-color: var(--wb-pill-bg); border: 1px solid var(--wb-border); }  .wb-seg-btn { height: 26px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--wb-text-sub); display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }  .wb-seg-btn.active { background-color: var(--wb-pill-active); color: var(--wb-text); box-shadow: var(--wb-pill-shadow); }  .wb-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 140px; }  .wb-btn { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--wb-text); background-color: var(--wb-pill-bg); border: 1px solid var(--wb-border); display: inline-flex; align-items: center; gap: 6px; }  .wb-btn:hover { background-color: var(--wb-btn-hover); }
+
+  /* ==========================================================================
+     3. Stage & Device Frame
+     ========================================================================== */  .wb-stage { padding: 28px 20px 44px; display: flex; justify-content: center; align-items: flex-start; min-height: calc(100vh - 52px); }  .stage-panel { display: none; width: 100%; justify-content: center; align-items: flex-start; }  .stage-panel.active { display: flex; }
+
+  /* HarmonyOS NEXT Phone Frame */  .device-phone { width: 390px; height: 836px; border-radius: 50px; padding: 10px; background: #1B1B1E; border: 1px solid #323236; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28); position: relative; flex-shrink: 0; }  .device-screen { width: 100%; height: 100%; border-radius: 41px; background: var(--cam-bg); position: relative; overflow: hidden; display: flex; flex-direction: column; color: var(--cam-white); }
+
+  /* Status Bar */  .sys-statusbar { height: 42px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--cam-white); position: relative; z-index: 30; flex-shrink: 0; }  .sys-punchhole { width: 10px; height: 10px; border-radius: 50%; background: #000000; border: 1px solid rgba(255, 255, 255, 0.08); position: absolute; left: 50%; top: 15px; transform: translateX(-50%); }  .sys-live-capsule { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); height: 22px; padding: 0 10px; border-radius: 999px; background: #1C1C1E; border: 0.5px solid rgba(255, 255, 255, 0.18); display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: #FAFAFA; cursor: pointer; transition: opacity 0.2s ease, transform 0.2s var(--ease-spring); }  .sys-live-capsule.hidden { opacity: 0; pointer-events: none; transform: translateX(-50%) scale(0.85); }  .dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--signal-green); animation: pulseDot 2s ease-in-out infinite; }
+  @keyframes pulseDot {  0%, 100% { opacity: 1; transform: scale(1); }  50% { opacity: 0.45; transform: scale(0.86); }
+  }  .sys-icons { display: flex; align-items: center; gap: 5px; }
+
+  /* Home Indicator (Pure Monochrome 134x5px, No Rainbow) */  .sys-homebar-wrap { height: 20px; display: flex; align-items: center; justify-content: center; background: var(--cam-deck); position: relative; z-index: 45; flex-shrink: 0; }  .sys-homebar { width: 134px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.34); cursor: pointer; transition: opacity 0.2s ease, transform 0.18s var(--ease-spring); }  .sys-homebar:hover { opacity: 0.85; transform: scaleX(1.04); }
+
+  /* ==========================================================================
+     4. ProCam Pure Optical Camera Architecture (0 Bottom TabBar)
+     ========================================================================== */  .cam-top-bar { height: 48px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; background: var(--cam-bg); flex-shrink: 0; z-index: 20; }  .cam-tool-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--cam-glass-subtle); color: var(--cam-white); display: flex; align-items: center; justify-content: center; position: relative; border: 0.5px solid rgba(255, 255, 255, 0.08); }  .cam-tool-btn.is-active { color: var(--focus-amber); background: rgba(255, 214, 10, 0.14); border-color: rgba(255, 214, 10, 0.32); }  .cam-tool-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--signal-green); }
+
+  /* Minimal Optical Telemetry Readout */  .cam-telemetry { height: 28px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11.5px; color: var(--cam-muted); background: var(--cam-bg); flex-shrink: 0; }  .cam-telemetry-params { display: flex; align-items: center; gap: 8px; letter-spacing: 0.02em; }  .cam-telemetry-params .hl { color: var(--cam-white); font-weight: 600; transition: color 0.25s ease; }  .cam-telemetry-params .hl.tick-amber { color: var(--focus-amber); }  .cam-lock-btn { display: inline-flex; align-items: center; gap: 5px; color: var(--cam-muted); font-family: var(--font-sans); font-size: 11px; padding: 3px 7px; border-radius: 999px; }  .cam-lock-btn.pulsing svg { color: var(--focus-amber); animation: lockPulse 0.9s ease-in-out 2; }
+  @keyframes lockPulse {  0%, 100% { transform: scale(1); opacity: 0.75; }  50% { transform: scale(1.18); opacity: 1; }
+  }
+
+  /* Central Optical Viewfinder (Unique Custom Canvas) */  .cam-viewfinder-wrap { flex: 1; padding: 4px 10px 8px; background: var(--cam-bg); display: flex; flex-direction: column; justify-content: center; position: relative; }  .cam-viewfinder { width: 100%; height: 100%; border-radius: 20px; background: #111214; position: relative; overflow: hidden; border: 0.5px solid rgba(255, 255, 255, 0.12); cursor: crosshair; user-select: none; }  .vf-scene { width: 100%; height: 100%; transition: transform 0.42s var(--ease-spring), filter 0.32s ease; transform-origin: center center; }
+
+  /* XMAGE Optical Tone Filters */  .vf-tone-original { filter: contrast(1.02) saturate(1.0); }  .vf-tone-vivid { filter: contrast(1.12) saturate(1.36) brightness(1.02); }  .vf-tone-bright { filter: contrast(0.97) saturate(1.10) brightness(1.12); }  .vf-tone-mono { filter: grayscale(1) contrast(1.24) brightness(0.98); }
+
+  /* Composition Overlays (Thirds / Spiral / Skeleton) */  .vf-overlay-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+  /* Geometric Dynamic Guidance Layer (Zero Verbose Bubbles) */  .vf-guide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }  .vf-target-box { position: absolute; left: 66.66%; top: 38%; width: 96px; height: 132px; transform: translate(-50%, -50%); border: 1px dashed rgba(255, 255, 255, 0.42); border-radius: 10px; transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s var(--ease-spring); }  .vf-target-box::before,
+  .vf-target-box::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(255, 255, 255, 0.35); transform: translate(-50%, -50%); }  .vf-target-box::before { width: 10px; height: 1px; }  .vf-target-box::after { width: 1px; height: 10px; }  .vf-subject-box { position: absolute; width: 96px; height: 132px; transform: translate(-50%, -50%); border-radius: 10px; transition: left 0.46s var(--ease-spring), top 0.46s var(--ease-spring); pointer-events: auto; cursor: grab; }  .vf-subject-box:active { cursor: grabbing; }  .vf-corner { position: absolute; width: 14px; height: 14px; border-color: var(--focus-amber); border-style: solid; border-width: 0; transition: border-color 0.25s ease, transform 0.25s var(--ease-spring); }  .vf-corner.tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }  .vf-corner.tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }  .vf-corner.bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }  .vf-corner.br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+
+  /* Alignment States: Focus Amber -> Signal Green -> Quiet White */  .vf-guide-layer.state-aligned .vf-corner { border-color: var(--signal-green); }  .vf-guide-layer.state-aligned .vf-target-box { border-style: solid; border-color: rgba(48, 209, 88, 0.65); transform: translate(-50%, -50%) scale(1.03); }  .vf-guide-layer.state-settled .vf-corner { border-color: rgba(255, 255, 255, 0.65); }  .vf-guide-layer.state-settled .vf-target-box { border-color: transparent; }
+
+  /* Tactile Micro-Handle at Bottom-Right of Viewfinder */  .vf-align-handle { position: absolute; right: 12px; bottom: 12px; z-index: 12; height: 28px; padding: 0 11px; border-radius: 999px; background: rgba(16, 16, 18, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 0.5px solid rgba(255, 255, 255, 0.18); color: var(--cam-white); font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }  .vf-align-handle.is-offset { border-color: rgba(255, 214, 10, 0.55); color: var(--focus-amber); }  .vf-align-handle.is-locked { border-color: rgba(48, 209, 88, 0.55); color: var(--signal-green); }
+
+  /* Tap-to-Focus Reticle */  .vf-focus-reticle { position: absolute; width: 58px; height: 58px; transform: translate(-50%, -50%) scale(1.25); border: 1.5px solid var(--focus-amber); border-radius: 4px; opacity: 0; pointer-events: none; z-index: 11; transition: transform 0.24s var(--ease-spring), opacity 0.22s ease; }  .vf-focus-reticle.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* Level Horizon Hairline */  .vf-horizon { position: absolute; left: 50%; top: 50%; width: 44px; height: 1px; background: rgba(255, 255, 255, 0.26); transform: translate(-50%, -50%); z-index: 7; pointer-events: none; }
+
+  /* Monospace Anti-Tamper Engineering Watermark */  .vf-watermark { position: absolute; left: 12px; bottom: 12px; z-index: 12; padding: 7px 10px; border-radius: 8px; background: rgba(10, 10, 12, 0.68); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-left: 2px solid var(--focus-amber); font-family: var(--font-mono); font-size: 10px; line-height: 1.45; color: rgba(250, 250, 250, 0.92); cursor: pointer; transition: opacity 0.22s ease, transform 0.22s var(--ease-spring); }  .vf-watermark.hidden { opacity: 0; pointer-events: none; transform: translateY(6px); }  .vf-wm-meta { color: rgba(255, 255, 255, 0.58); }
+
+  /* Optical Shutter Black Flash */  .vf-shutter-flash { position: absolute; inset: 0; background: #000000; opacity: 0; pointer-events: none; z-index: 25; transition: opacity 0.07s linear; }  .vf-shutter-flash.active { opacity: 0.92; }
+
+  /* ==========================================================================
+     5. Bottom Camera Control Deck (#161618)
+     ========================================================================== */  .cam-deck { background: var(--cam-deck); padding: 10px 20px 8px; border-top: 0.5px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; z-index: 20; }
+
+  /* Focal Zoom Pills */  .cam-zoom-row { display: flex; align-items: center; justify-content: center; gap: 6px; }  .cam-zoom-pill { width: 34px; height: 24px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--cam-muted); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }  .cam-zoom-pill.active { background: rgba(255, 214, 10, 0.16); color: var(--focus-amber); border: 0.5px solid rgba(255, 214, 10, 0.36); }
+
+  /* XMAGE Tone Dial */  .cam-tone-dial { display: flex; flex-direction: column; align-items: center; gap: 3px; }  .cam-tone-list { display: flex; align-items: center; justify-content: center; gap: 22px; }  .cam-tone-item { font-size: 12.5px; font-weight: 500; color: var(--cam-muted); padding: 2px 4px; position: relative; transition: color 0.2s ease; }  .cam-tone-item.active { color: var(--focus-amber); font-weight: 600; }  .cam-tone-ticks { display: flex; align-items: center; gap: 5px; height: 6px; }  .cam-tone-ticks span { width: 1px; height: 4px; background: rgba(255, 255, 255, 0.20); }  .cam-tone-ticks span.center-tick { width: 2px; height: 6px; background: var(--focus-amber); }
+
+  /* Classic 3-Segment Shutter Bar */  .cam-shutter-row { display: flex; align-items: center; justify-content: space-between; padding: 2px 12px 4px; }  .cam-thumb-btn { width: 48px; height: 48px; border-radius: 10px; background: #242428; border: 1px solid rgba(255, 255, 255, 0.22); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; }  .cam-thumb-btn.pop { animation: thumbPop 0.34s var(--ease-spring); }
+  @keyframes thumbPop {  0% { transform: scale(0.76); }  60% { transform: scale(1.08); }  100% { transform: scale(1); }
+  }  .cam-thumb-count { position: absolute; right: 3px; bottom: 3px; padding: 0 4px; height: 14px; border-radius: 4px; background: rgba(0, 0, 0, 0.72); color: #FAFAFA; font-size: 9.5px; font-weight: 600; display: inline-flex; align-items: center; }  .cam-shutter-btn { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--cam-white); padding: 4px; display: flex; align-items: center; justify-content: center; background: transparent; }  .cam-shutter-core { width: 100%; height: 100%; border-radius: 50%; background: var(--cam-white); transition: transform 0.16s var(--ease-spring), background-color 0.16s ease; }  .cam-shutter-btn:active .cam-shutter-core,
+  .cam-shutter-btn.firing .cam-shutter-core { transform: scale(0.86); background: #E4E4E7; }  .cam-flip-btn { width: 48px; height: 48px; border-radius: 50%; background: var(--cam-glass); color: var(--cam-white); display: flex; align-items: center; justify-content: center; }  .cam-flip-btn svg { transition: transform 0.38s var(--ease-spring); }  .cam-flip-btn.flipped svg { transform: rotate(180deg); }
+
+  /* ==========================================================================
+     6. HarmonyOS NEXT Native Components (.hds-*)
+     ========================================================================== */  .hds-backdrop { position: absolute; inset: 0; background: var(--hds-scrim); z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.26s ease; }  .hds-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  /* 6. bindSheet Semi-Modal / Full-Height Sheet */  .hds-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 91%; background: var(--hds-canvas); color: var(--hds-text-primary); border-radius: 28px 28px 0 0; z-index: 60; display: flex; flex-direction: column; transform: translateY(104%); transition: transform 0.36s var(--ease-spring), background-color 0.25s ease; box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.28); }  .hds-sheet.open { transform: translateY(0); }  .hds-sheet.sheet-compact { max-height: 76%; }  .hds-sheet.sheet-sub { z-index: 70; }  .hds-drag-bar { width: 36px; height: 4px; border-radius: 999px; background: var(--hds-text-tertiary); opacity: 0.45; margin: 8px auto 4px; flex-shrink: 0; }  .hds-sheet-header { height: 46px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }  .hds-sheet-title { font-size: 18px; font-weight: 700; color: var(--hds-text-primary); display: flex; align-items: center; gap: 7px; }  .hds-close-btn { width: 30px; height: 30px; border-radius: 50%; background: var(--hds-fill-subtle); color: var(--hds-text-secondary); display: flex; align-items: center; justify-content: center; }  .hds-sheet-body { flex: 1; overflow-y: auto; padding: 4px 0 28px; }
+
+  /* 1. Navigation Large Title */  .hds-nav { padding: 6px 20px 10px; display: flex; align-items: center; justify-content: space-between; }  .hds-nav-title { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: var(--hds-text-primary); display: inline-flex; align-items: center; gap: 8px; }  .hds-nav-actions { display: flex; align-items: center; gap: 8px; }  .hds-icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--hds-fill-subtle); color: var(--hds-text-primary); display: flex; align-items: center; justify-content: center; }
+
+  /* 2. Search Capsule (36px height, 18px radius) */  .hds-search { margin: 4px 16px 12px; height: 36px; border-radius: 18px; background: var(--hds-fill-subtle); padding: 0 12px; display: flex; align-items: center; gap: 8px; color: var(--hds-text-secondary); }  .hds-search input { flex: 1; font-size: 14px; color: var(--hds-text-primary); }  .hds-search input::placeholder { color: var(--hds-text-tertiary); }
+
+  /* 3. SegmentButton (34px height, 999px radius) */  .hds-segment { margin: 0 16px 12px; height: 34px; padding: 3px; border-radius: 999px; background: var(--hds-seg-track); display: flex; align-items: center; }  .hds-seg-item { flex: 1; height: 28px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--hds-text-secondary); display: flex; align-items: center; justify-content: center; }  .hds-seg-item.active { background: var(--hds-seg-thumb); color: var(--hds-text-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+
+  /* 4. SubHeader */  .hds-subheader { padding: 14px 24px 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--hds-text-secondary); }  .hds-subheader-action { font-size: 12.5px; color: var(--focus-amber-ui); font-weight: 500; }
+
+  /* 5. ListItemGroup (16px radius, 52px row height, 0.5px indented divider) */  .hds-list-group { margin: 0 16px; border-radius: 16px; background: var(--hds-card); overflow: hidden; }  .hds-list-item { min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; width: 100%; text-align: left; cursor: pointer; }  .hds-list-item:active { background: var(--hds-fill-press); transform: none; }  .hds-list-item + .hds-list-item::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; background: var(--hds-divider); }  .hds-item-label { font-size: 15px; font-weight: 400; color: var(--hds-text-primary); display: flex; align-items: center; gap: 10px; }  .hds-item-label.danger { color: var(--signal-danger); }  .hds-item-right { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--hds-text-secondary); }  .hds-chevron { color: var(--hds-text-tertiary); font-size: 16px; line-height: 1; }
+
+  /* HarmonyOS Standard Capsule Toggle (44x24px) */  .hds-toggle { width: 44px; height: 24px; border-radius: 999px; background: var(--hds-toggle-off); padding: 2px; position: relative; transition: background-color 0.22s ease; flex-shrink: 0; }  .hds-toggle.on { background: var(--focus-amber); }  .hds-toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); transition: transform 0.22s var(--ease-spring); }  .hds-toggle.on .hds-toggle-knob { transform: translateX(20px); background: #111111; }
+
+  /* 7. CustomDialog Centered Modal (24px radius, 0.5px cross hairline buttons) */  .hds-dialog-mask { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.44); z-index: 85; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }  .hds-dialog-mask.open { opacity: 1; pointer-events: auto; }  .hds-dialog { width: calc(100% - 40px); border-radius: 24px; background: var(--hds-card); color: var(--hds-text-primary); overflow: hidden; transform: scale(0.92); transition: transform 0.24s var(--ease-spring); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32); }  .hds-dialog-mask.open .hds-dialog { transform: scale(1); }  .hds-dialog-content { padding: 22px 20px 18px; text-align: center; }  .hds-dialog-title { font-size: 17px; font-weight: 600; margin-bottom: 10px; }  .hds-dialog-body { font-size: 13.5px; line-height: 1.55; color: var(--hds-text-secondary); text-align: left; }  .hds-dialog-link { color: var(--focus-amber-ui); font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }  .hds-dialog-actions { display: flex; height: 48px; border-top: 0.5px solid var(--hds-divider); }  .hds-dialog-btn { flex: 1; font-size: 15px; font-weight: 500; color: var(--hds-text-secondary); display: flex; align-items: center; justify-content: center; }  .hds-dialog-btn + .hds-dialog-btn { border-left: 0.5px solid var(--hds-divider); }  .hds-dialog-btn.primary { color: var(--focus-amber-ui); font-weight: 600; }  .hds-dialog-btn.danger { color: var(--signal-danger); font-weight: 600; }
+
+  /* Toast */  .hds-toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); padding: 8px 16px; border-radius: 999px; background: rgba(28, 28, 30, 0.94); border: 0.5px solid rgba(255, 255, 255, 0.14); color: #FAFAFA; font-size: 12.5px; font-weight: 500; white-space: nowrap; z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s var(--ease-spring); }  .hds-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Footer Legal Caption */  .hds-legal-footer { text-align: center; font-size: 11px; color: var(--hds-text-tertiary); padding: 20px 16px 8px; }
+
+  /* ==========================================================================
+     7. Sheet Inner Modules: Gallery, SR Compare, Pro Membership, Legal Docs
+     ========================================================================== */  .gallery-grid { padding: 0 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }  .gallery-cell { aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; position: relative; background: #18181B; cursor: pointer; border: 0.5px solid var(--hds-divider); }  .gallery-cell-badge { position: absolute; left: 5px; bottom: 5px; padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.66); color: #FAFAFA; font-family: var(--font-mono); font-size: 9px; }
+
+  /* 2x Super-Resolution Split Slider */  .sr-compare-box { margin: 4px 16px 12px; height: 220px; border-radius: 16px; overflow: hidden; position: relative; background: #121214; border: 0.5px solid var(--hds-divider); user-select: none; }  .sr-layer { position: absolute; inset: 0; width: 100%; height: 100%; }  .sr-before { filter: blur(1.8px) contrast(0.94); }  .sr-after { clip-path: inset(0 0 0 50%); }  .sr-divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 1.5px; background: var(--focus-amber); z-index: 5; pointer-events: none; }  .sr-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--focus-amber); color: #111111; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }  .sr-tag { position: absolute; top: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.62); color: #FAFAFA; font-family: var(--font-mono); font-size: 10px; z-index: 6; }  .sr-tag.left { left: 10px; }  .sr-tag.right { right: 10px; color: var(--focus-amber); }  .sr-range-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 10; }
+
+  /* Pro Membership Minimal Plan Capsules (No Gold Gradient) */  .pro-plans { margin: 12px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }  .pro-plan-card { padding: 14px; border-radius: 16px; background: var(--hds-card); border: 1.5px solid var(--hds-divider); text-align: left; cursor: pointer; transition: border-color 0.2s ease; }  .pro-plan-card.selected { border-color: var(--focus-amber); }  .pro-plan-name { font-size: 13px; font-weight: 500; color: var(--hds-text-secondary); }  .pro-plan-price { font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--hds-text-primary); }  .pro-cta-btn { margin: 8px 16px 10px; width: calc(100% - 32px); height: 44px; border-radius: 999px; background: var(--focus-amber); color: var(--focus-amber-ink); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; }  .pro-foot-links { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 12px; color: var(--hds-text-secondary); padding-top: 4px; }
+
+  /* Legal Prose */  .legal-prose { padding: 4px 20px 20px; font-size: 13.5px; line-height: 1.65; color: var(--hds-text-secondary); }  .legal-prose h4 { color: var(--hds-text-primary); font-size: 14.5px; font-weight: 600; margin: 14px 0 6px; }
+
+  /* ==========================================================================
+     8. Stage View 2: Dual-Device Monitor (Host Tripod + Wireless Remote)
+     ========================================================================== */  .dual-stage-grid { display: flex; align-items: flex-start; justify-content: center; gap: 32px; flex-wrap: wrap; max-width: 920px; }  .dual-unit { display: flex; flex-direction: column; align-items: center; gap: 12px; }  .dual-label { height: 28px; padding: 0 12px; border-radius: 999px; background: var(--wb-card-bg); border: 1px solid var(--wb-border); font-size: 12px; font-weight: 500; color: var(--wb-text-sub); display: inline-flex; align-items: center; gap: 7px; }  .device-compact { width: 344px; height: 700px; border-radius: 44px; padding: 9px; background: #1B1B1E; border: 1px solid #323236; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24); }  .mirror-flipped { transform: scaleX(-1); }  .countdown-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 68px; font-weight: 700; color: var(--focus-amber); background: rgba(0, 0, 0, 0.35); opacity: 0; pointer-events: none; z-index: 20; transition: opacity 0.15s ease; }  .countdown-num.visible { opacity: 1; }
+
+  /* ==========================================================================
+     9. Stage View 3: Form Kit Service Cards & Live View Kit
+     ========================================================================== */  .cards-showcase { width: 100%; max-width: 820px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }  .showcase-panel { padding: 22px; border-radius: 24px; background: var(--wb-card-bg); border: 1px solid var(--wb-border); display: flex; flex-direction: column; gap: 16px; }  .showcase-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--wb-text-sub); }
+
+  /* 2x2 Form Card */  .form-card-2x2 { width: 176px; height: 176px; padding: 14px; border-radius: 22px; background: #141416; color: #FAFAFA; border: 0.5px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; justify-content: space-between; margin: 0 auto; }  .fc-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }  .fc-action-tile { height: 54px; border-radius: 13px; background: rgba(255, 255, 255, 0.07); color: #FAFAFA; font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }  .fc-action-tile:hover { background: rgba(255, 214, 10, 0.15); color: var(--focus-amber); }
+
+  /* 2x4 Form Card */  .form-card-2x4 { width: 100%; padding: 16px 18px; border-radius: 22px; background: #141416; color: #FAFAFA; border: 0.5px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 12px; }
+
+  /* Live View Expanded Card */  .liveview-card { width: 100%; padding: 16px 18px; border-radius: 24px; background: #141416; color: #FAFAFA; border: 0.5px solid rgba(255, 255, 255, 0.14); display: flex; flex-direction: column; gap: 12px; }  .lv-progress-track { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }  .lv-progress-bar { height: 100%; width: 100%; background: var(--focus-amber); transform-origin: left center; transition: width 0.3s linear; }
+
+  /* Workbench Spec Modal */  .spec-modal-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.48); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }  .spec-modal-mask.open { display: flex; }  .spec-modal { width: 100%; max-width: 560px; max-height: 84vh; border-radius: 24px; background: var(--hds-card); color: var(--hds-text-primary); border: 1px solid var(--wb-border); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.36); }  .swatch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 16px; }  .swatch-item { padding: 10px 12px; border-radius: 12px; background: var(--hds-elevated); display: flex; align-items: center; gap: 10px; font-size: 12.5px; }  .swatch-dot { width: 22px; height: 22px; border-radius: 6px; border: 0.5px solid rgba(128, 128, 128, 0.3); flex-shrink: 0; }
+  @media (max-width: 720px) {  .wb-brand, .wb-actions { min-width: auto; }  .wb-app-name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. Workbench Header (52px, Pure Neutral Zinc + shadcn Segments)
+       ======================================================================== -->
+  <header class="wb-header">
+    <div class="wb-brand">
+      <div class="wb-app-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="8.5" />
+          <circle cx="12" cy="12" r="3.2" fill="#FFD60A" stroke="none" />
+        </svg>
+      </div>
+      <span class="wb-app-name">ProCam</span>
+    </div>
+    <nav class="wb-segments" aria-label="视图切换">
+      <button class="wb-seg-btn active" data-stage="phone" onclick="switchStage('phone')">手机</button>
+      <button class="wb-seg-btn" data-stage="dual" onclick="switchStage('dual')">双机监看</button>
+      <button class="wb-seg-btn" data-stage="cards" onclick="switchStage('cards')">卡片与实况窗</button>
+    </nav>
+
+    <div class="wb-actions">
+      <button class="wb-btn" id="wbThemeBtn" onclick="toggleTheme()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" id="wbThemeIcon">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="wbThemeLabel">深色</span>
+      </button>
+      <button class="wb-btn" onclick="openSpecModal()">设计规范</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. Main Stage
+       ======================================================================== -->
+  <main class="wb-stage">
+
+    <!-- ==================== VIEW 1: PHONE ==================== -->
+    <section class="stage-panel active" id="stage-phone">
+      <div class="device-phone">
+        <div class="device-screen">
+
+          <!-- Status Bar -->
+          <div class="sys-statusbar">
+            <span class="tnum">09:30</span>
+            <div class="sys-punchhole"></div>
+            <button class="sys-live-capsule tnum" id="phoneLiveCapsule" onclick="switchStage('dual')" title="实况窗">
+              <span class="dot-live"></span>
+              <span>监看 28ms</span>
+            </button>
+            <div class="sys-icons" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h2v2H2v-2zm4-4h2v6H6v-6zm4-4h2v10h-2V10zm4-4h2v14h-2V6zm4-4h2v18h-2V2z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M21 10v4"/></svg>
+            </div>
+          </div>
+
+          <!-- Top Minimalist Toolbar: Strictly 4 Iconic Buttons -->
+          <div class="cam-top-bar">
+            <!-- 1. Composition Grid Switch (Thirds / Spiral / Skeleton / Off) -->
+            <button class="cam-tool-btn is-active" id="btnGrid" onclick="cycleGridMode()" title="构图网格">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+              </svg>
+            </button>
+
+            <!-- 2. Anti-Tamper Watermark Toggle -->
+            <button class="cam-tool-btn is-active" id="btnWatermark" onclick="toggleWatermark()" title="防伪水印">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/>
+                <path d="M9.5 12l1.8 1.8 3.4-3.6"/>
+              </svg>
+            </button>
+
+            <!-- 3. Dual-Device Collaboration Indicator -->
+            <button class="cam-tool-btn" id="btnCollab" onclick="openSheet('sheetCollab')" title="双机协同">
+              <span class="cam-tool-dot" id="collabDot"></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="5" width="11" height="15" rx="2"/>
+                <rect x="14" y="8" width="7" height="12" rx="1.5"/>
+              </svg>
+            </button>
+
+            <!-- 4. Settings (Unified Iron Law 5 Sheet) -->
+            <button class="cam-tool-btn" onclick="openSheet('sheetSettings')" title="设置">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Minimal Optical Readout + 14px Offline Security Lock -->
+          <div class="cam-telemetry">
+            <div class="cam-telemetry-params tnum">
+              <span class="hl" id="hudFocal">24mm</span>
+              <span>·</span>
+              <span class="hl" id="hudAperture">f/1.6</span>
+              <span>·</span>
+              <span id="hudShutter">1/250</span>
+              <span>·</span>
+              <span id="hudGridTag">三分</span>
+            </div>
+            <button class="cam-lock-btn" id="btnOfflineLock" onclick="openSheet('sheetSecurity')" title="端侧加密说明">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Central Pure Optical Viewfinder (Unique Custom Canvas) -->
+          <div class="cam-viewfinder-wrap">
+            <div class="cam-viewfinder" id="mainViewfinder" onclick="handleViewfinderTap(event)">
+
+              <!-- Optical Scene SVG -->
+              <svg class="vf-scene vf-tone-original" id="vfSceneSvg" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#222933"/>
+                    <stop offset="58%" stop-color="#36414F"/>
+                    <stop offset="100%" stop-color="#1B2026"/>
+                  </linearGradient>
+                  <linearGradient id="wallLight" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#5B636E"/>
+                    <stop offset="100%" stop-color="#2C3138"/>
+                  </linearGradient>
+                  <linearGradient id="warmBeam" x1="0" y1="0" x2="1" y2="0.6">
+                    <stop offset="0%" stop-color="#F5D796" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#F5D796" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <!-- Architectural Gallery Light Scene -->
+                <rect width="360" height="500" fill="url(#skyGrad)"/>
+                <polygon points="0,335 360,295 360,500 0,500" fill="#181B20"/>
+                <polygon points="0,80 185,135 185,365 0,415" fill="url(#wallLight)" opacity="0.72"/>
+                <polygon points="185,135 360,90 360,330 185,365" fill="#2A3038" opacity="0.85"/>
+                <polygon points="90,0 325,0 245,500 20,500" fill="url(#warmBeam)"/>
+                <!-- Architectural Columns -->
+                <rect x="52" y="102" width="12" height="278" fill="#1F242B" opacity="0.65"/>
+                <rect x="134" y="122" width="10" height="248" fill="#1F242B" opacity="0.65"/>
+                <!-- Subject Silhouette Group (Moves dynamically with alignment!) -->
+                <g id="svgSubjectGroup" transform="translate(152, 232)">
+                  <ellipse cx="0" cy="96" rx="30" ry="7" fill="#0B0D10" opacity="0.6"/>
+                  <!-- Coat / Torso -->
+                  <path d="M-24,22 C-24,-2 24,-2 24,22 L30,92 L-30,92 Z" fill="#D8D4CC"/>
+                  <path d="M-9,4 L0,28 L9,4" fill="none" stroke="#8C857B" stroke-width="2"/>
+                  <!-- Head & Shoulder -->
+                  <circle cx="0" cy="-18" r="16" fill="#E8C9B0"/>
+                  <path d="M-16,-20 C-16,-36 16,-36 16,-20 C16,-26 -10,-26 -16,-20 Z" fill="#23201E"/>
+                </g>
+              </svg>
+
+              <!-- Composition Grid Overlay (Thirds / Spiral / Skeleton) -->
+              <svg class="vf-overlay-svg" id="vfGridSvg" viewBox="0 0 360 500" preserveAspectRatio="none"></svg>
+
+              <!-- Geometric Dynamic Guidance Layer (Zero Verbose Text Bubbles) -->
+              <div class="vf-guide-layer" id="vfGuideLayer">
+                <div class="vf-target-box" id="vfTargetBox"></div>
+
+                <!-- Dynamic Guide Vector Arrow SVG -->
+                <svg class="vf-overlay-svg" id="vfArrowSvg" viewBox="0 0 360 500" preserveAspectRatio="none">
+                  <defs>
+                    <marker id="guideArrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                      <path d="M0,0.5 L6,3.5 L0,6.5" fill="none" stroke="#FFD60A" stroke-width="1.5" stroke-linecap="round"/>
+                    </marker>
+                  </defs>
+                  <line id="vfGuideVector" x1="152" y1="232" x2="232" y2="192" stroke="#FFD60A" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#guideArrowHead)"/>
+                  <circle id="vfTargetDot" cx="240" cy="190" r="3.5" fill="#FFD60A"/>
+                </svg>
+
+                <!-- Subject Bounding Frame with Corner Brackets -->
+                <div class="vf-subject-box" id="vfSubjectBox" style="left: 42.2%; top: 46.4%;" onmousedown="startDragSubject(event)" ontouchstart="startDragSubject(event)">
+                  <span class="vf-corner tl"></span>
+                  <span class="vf-corner tr"></span>
+                  <span class="vf-corner bl"></span>
+                  <span class="vf-corner br"></span>
+                </div>
+              </div>
+
+              <!-- Horizon Hairline -->
+              <div class="vf-horizon"></div>
+
+              <!-- Tap Focus Reticle -->
+              <div class="vf-focus-reticle" id="vfFocusReticle"></div>
+
+              <!-- Monospace Anti-Tamper Engineering Watermark -->
+              <div class="vf-watermark tnum" id="vfWatermark" onclick="event.stopPropagation(); openSheet('sheetWatermark')">
+                <div id="wmLineTime">2026-11-28 09:30:14</div>
+                <div class="vf-wm-meta" id="wmLineProj">30.57°N 104.06°E · 锦江三期B2</div>
+                <div class="vf-wm-meta" id="wmLineHash">HUKS #PC-8F3A</div>
+              </div>
+
+              <!-- Tactile Micro-Handle (2-4 Chars Only) -->
+              <button class="vf-align-handle is-offset" id="btnAlignHandle" onclick="event.stopPropagation(); toggleSubjectAlignment()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
+                </svg>
+                <span id="alignHandleText">对齐</span>
+              </button>
+
+              <!-- Shutter Black Curtain -->
+              <div class="vf-shutter-flash" id="vfShutterFlash"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Camera Control Deck (#161618) -->
+          <div class="cam-deck">
+            <!-- Focal Length Capsules -->
+            <div class="cam-zoom-row tnum">
+              <button class="cam-zoom-pill" data-zoom="0.5" onclick="setZoom('0.5', '14mm', 'f/2.2', 0.88)">.5×</button>
+              <button class="cam-zoom-pill active" data-zoom="1" onclick="setZoom('1', '24mm', 'f/1.6', 1.0)">1×</button>
+              <button class="cam-zoom-pill" data-zoom="2" onclick="setZoom('2', '50mm', 'f/2.0', 1.24)">2×</button>
+              <button class="cam-zoom-pill" data-zoom="3.5" onclick="setZoom('3.5', '85mm', 'f/2.8', 1.48)">3.5×</button>
+            </div>
+
+            <!-- XMAGE Optical Tone Scale -->
+            <div class="cam-tone-dial">
+              <div class="cam-tone-list">
+                <button class="cam-tone-item active" data-tone="original" onclick="setTone('original')">原色</button>
+                <button class="cam-tone-item" data-tone="vivid" onclick="setTone('vivid')">鲜艳</button>
+                <button class="cam-tone-item" data-tone="bright" onclick="setTone('bright')">明快</button>
+                <button class="cam-tone-item" data-tone="mono" onclick="setTone('mono')">黑白</button>
+              </div>
+              <div class="cam-tone-ticks" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span class="center-tick"></span>
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <!-- Classic 3-Part Camera Controls: Album / Physical Shutter / Lens Flip -->
+            <div class="cam-shutter-row">
+              <button class="cam-thumb-btn" id="btnAlbumThumb" onclick="openSheet('sheetGallery')" title="相册">
+                <svg width="48" height="48" viewBox="0 0 48 48" id="thumbPreviewSvg">
+                  <rect width="48" height="48" fill="#2A323D"/>
+                  <polygon points="0,34 48,28 48,48 0,48" fill="#181C22"/>
+                  <circle cx="28" cy="20" r="6" fill="#E8C9B0"/>
+                  <path d="M20,36 C20,26 36,26 36,36 Z" fill="#D8D4CC"/>
+                </svg>
+                <span class="cam-thumb-count tnum" id="albumCountBadge">3</span>
+              </button>
+              <button class="cam-shutter-btn" id="btnMainShutter" onclick="fireShutter()" aria-label="快门">
+                <span class="cam-shutter-core"></span>
+              </button>
+              <button class="cam-flip-btn" id="btnLensFlip" onclick="flipLens()" title="切换镜头">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/>
+                  <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- HarmonyOS Minimalist Monochrome Home Indicator (134x5px) -->
+          <div class="sys-homebar-wrap">
+            <div class="sys-homebar" onclick="openSheet('sheetCelia')" title="小艺意图"></div>
+          </div>
+
+          <!-- ================================================================
+               HDS Sheets & Dialogs Inside Phone Screen
+               ================================================================ -->
+          <div class="hds-backdrop" id="phoneBackdrop" onclick="closeTopSheet()"></div>
+
+          <!-- 1. Unified Iron Law 5 Settings Sheet (Full Height bindSheet) -->
+          <div class="hds-sheet" id="sheetSettings">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">
+                <span>设置</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="opacity:0.55">
+                  <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+              </div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetSettings')" aria-label="关闭">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <!-- Group 1: Membership & Service -->
+              <div class="hds-subheader"><span>会员与服务</span></div>
+              <div class="hds-list-group">
+                <button class="hds-list-item" onclick="openSubSheet('sheetPro')">
+                  <span class="hds-item-label">ProCam 会员</span>
+                  <span class="hds-item-right">
+                    <span id="memberStatusText">免费版</span>
+                    <span class="hds-chevron">›</span>
+                  </span>
+                </button>
+              </div>
+
+              <!-- Group 2: General -->
+              <div class="hds-subheader"><span>通用</span></div>
+              <div class="hds-list-group">
+                <div class="hds-list-item" onclick="toggleTheme()">
+                  <span class="hds-item-label">深色模式</span>
+                  <div class="hds-toggle on" id="toggleDarkTheme"><div class="hds-toggle-knob"></div></div>
+                </div>
+                <div class="hds-list-item" onclick="toggleLiveViewSetting()">
+                  <span class="hds-item-label">实况窗通知</span>
+                  <div class="hds-toggle on" id="toggleLiveCapsule"><div class="hds-toggle-knob"></div></div>
+                </div>
+                <div class="hds-list-item" onclick="toggleAutoShutter()">
+                  <span class="hds-item-label">自动快门</span>
+                  <div class="hds-toggle" id="toggleAutoShutter"><div class="hds-toggle-knob"></div></div>
+                </div>
+              </div>
+
+              <!-- Group 3: Privacy & Data Security -->
+              <div class="hds-subheader"><span>隐私与数据安全</span></div>
+              <div class="hds-list-group">
+                <button class="hds-list-item" onclick="openSubSheet('sheetPermissions')">
+                  <span class="hds-item-label">系统权限管理</span>
+                  <span class="hds-item-right"><span>最小授权</span><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="openDialog('dialogPrivacyConsent')">
+                  <span class="hds-item-label">隐私合规弹窗预览</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="exportLocalBackup()">
+                  <span class="hds-item-label">导出本地备份</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="openDialog('dialogWipeConfirm')">
+                  <span class="hds-item-label danger">抹除全部本地数据</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+              </div>
+
+              <!-- Group 4: About & Legal -->
+              <div class="hds-subheader"><span>关于与法律信息</span></div>
+              <div class="hds-list-group">
+                <button class="hds-list-item" onclick="openDocSheet('userAgreement')">
+                  <span class="hds-item-label">用户协议</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="openDocSheet('privacyPolicy')">
+                  <span class="hds-item-label">隐私政策</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="openDocSheet('infoCollection')">
+                  <span class="hds-item-label">个人信息收集清单</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="openDocSheet('thirdPartyShare')">
+                  <span class="hds-item-label">第三方信息共享清单</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="openSubSheet('sheetFeedback')">
+                  <span class="hds-item-label">意见反馈</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+              </div>
+              <div class="hds-legal-footer tnum">
+                Version 1.0.0 (100) · 粤ICP备2026058800号-1A
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Pro Membership Upgrade Sub-Sheet -->
+          <div class="hds-sheet sheet-sub" id="sheetPro">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">ProCam Pro</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetPro')" aria-label="关闭">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-subheader"><span>权益对比</span></div>
+              <div class="hds-list-group tnum">
+                <div class="hds-list-item">
+                  <span class="hds-item-label">全套 XMAGE 色卡</span>
+                  <span class="hds-item-right"><span>4 款 vs 40 款</span></span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">双机低延迟监看</span>
+                  <span class="hds-item-right"><span>Pro 专享</span></span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">端侧 2× 图像超分</span>
+                  <span class="hds-item-right"><span>无限次</span></span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">HUKS 硬件防伪水印</span>
+                  <span class="hds-item-right"><span>含批量导出</span></span>
+                </div>
+              </div>
+              <div class="pro-plans tnum">
+                <button class="pro-plan-card selected" id="planLifetime" onclick="selectPlan('lifetime', '¥28')">
+                  <div class="pro-plan-name">专业买断</div>
+                  <div class="pro-plan-price">¥28</div>
+                </button>
+                <button class="pro-plan-card" id="planTeam" onclick="selectPlan('team', '¥199')">
+                  <div class="pro-plan-name">团队年费</div>
+                  <div class="pro-plan-price">¥199</div>
+                </button>
+              </div>
+              <button class="pro-cta-btn tnum" id="btnBuyPro" onclick="purchasePro()">立即解锁 ¥28</button>
+              <div class="pro-foot-links">
+                <button onclick="restorePurchase()">恢复购买</button>
+                <span>·</span>
+                <button onclick="openDocSheet('memberAgreement')">《会员服务协议》</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. System Permissions Sub-Sheet -->
+          <div class="hds-sheet sheet-sub sheet-compact" id="sheetPermissions">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">系统权限管理</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetPermissions')">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-subheader"><span>最小必要权限</span></div>
+              <div class="hds-list-group">
+                <div class="hds-list-item">
+                  <span class="hds-item-label">相机</span>
+                  <span class="hds-item-right">仅在使用时调用</span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">位置信息</span>
+                  <span class="hds-item-right">仅水印开启时调用</span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">分布式数据协同</span>
+                  <span class="hds-item-right">仅双机监看时调用</span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">图库写入</span>
+                  <span class="hds-item-right">安全控件按次保存</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Legal & Compliance Document Reader Sub-Sheet -->
+          <div class="hds-sheet sheet-sub" id="sheetLegalDoc">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title" id="legalDocTitle">隐私政策</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetLegalDoc')">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="legal-prose" id="legalDocContent"></div>
+            </div>
+          </div>
+
+          <!-- 5. Feedback Sub-Sheet -->
+          <div class="hds-sheet sheet-sub sheet-compact" id="sheetFeedback">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">意见反馈</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetFeedback')">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-segment" id="feedbackSeg">
+                <button class="hds-seg-item active" onclick="switchFeedbackTab(this)">功能建议</button>
+                <button class="hds-seg-item" onclick="switchFeedbackTab(this)">画质问题</button>
+                <button class="hds-seg-item" onclick="switchFeedbackTab(this)">水印校验</button>
+              </div>
+              <div class="hds-list-group" style="padding: 12px 16px;">
+                <textarea id="feedbackInput" rows="4" placeholder="请简述您遇到的问题…" style="width:100%; font-size:14px; resize:none;"></textarea>
+              </div>
+              <button class="pro-cta-btn" style="margin-top:16px;" onclick="submitFeedback()">提交反馈</button>
+            </div>
+          </div>
+
+          <!-- 6. Album & 2x Super-Resolution Compare Sheet -->
+          <div class="hds-sheet" id="sheetGallery">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-nav">
+              <div class="hds-nav-title">
+                <span>相册</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="opacity:0.55">
+                  <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+              </div>
+              <div class="hds-nav-actions">
+                <button class="hds-icon-btn" onclick="restoreDemoPhotos()" title="恢复演示">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <button class="hds-close-btn" onclick="closeSheet('sheetGallery')">✕</button>
+              </div>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input type="text" id="gallerySearchInput" placeholder="搜索项目或校验码" oninput="renderGalleryGrid()" />
+              </div>
+              <div class="hds-segment">
+                <button class="hds-seg-item active" data-filter="all" onclick="setGalleryFilter('all', this)">全部</button>
+                <button class="hds-seg-item" data-filter="wm" onclick="setGalleryFilter('wm', this)">水印照</button>
+              </div>
+
+              <!-- Interactive 2x Super-Resolution Split Compare -->
+              <div class="hds-subheader">
+                <span>2× 端侧超分对比</span>
+                <span class="tnum" id="srSplitVal">50%</span>
+              </div>
+              <div class="sr-compare-box">
+                <!-- Before Layer -->
+                <svg class="sr-layer sr-before" viewBox="0 0 340 220" preserveAspectRatio="xMidYMid slice">
+                  <rect width="340" height="220" fill="#232A34"/>
+                  <polygon points="0,150 340,120 340,220 0,220" fill="#15181E"/>
+                  <rect x="64" y="34" width="84" height="128" fill="#46505E"/>
+                  <circle cx="222" cy="82" r="24" fill="#E8C9B0"/>
+                  <path d="M188,180 C188,122 256,122 256,180 Z" fill="#D8D4CC"/>
+                </svg>
+                <!-- After Layer (Sharp 2x SR) -->
+                <svg class="sr-layer sr-after" id="srAfterLayer" viewBox="0 0 340 220" preserveAspectRatio="xMidYMid slice">
+                  <rect width="340" height="220" fill="#232A34"/>
+                  <polygon points="0,150 340,120 340,220 0,220" fill="#15181E"/>
+                  <rect x="64" y="34" width="84" height="128" fill="#525E6F" stroke="#8FA0B5" stroke-width="1"/>
+                  <line x1="84" y1="34" x2="84" y2="162" stroke="#2D3540" stroke-width="1.5"/>
+                  <line x1="106" y1="34" x2="106" y2="162" stroke="#2D3540" stroke-width="1.5"/>
+                  <line x1="128" y1="34" x2="128" y2="162" stroke="#2D3540" stroke-width="1.5"/>
+                  <circle cx="222" cy="82" r="24" fill="#E8C9B0"/>
+                  <path d="M206,74 C210,60 234,60 238,74" fill="#23201E"/>
+                  <path d="M188,180 C188,122 256,122 256,180 Z" fill="#EAE6DF"/>
+                  <path d="M212,126 L222,152 L232,126" fill="none" stroke="#7A7369" stroke-width="2"/>
+                </svg>
+                <span class="sr-tag left">原图</span>
+                <span class="sr-tag right">2× 超分</span>
+                <div class="sr-divider" id="srDivider"><div class="sr-knob" id="srKnob">↔</div></div>
+                <input type="range" min="8" max="92" value="50" class="sr-range-input" oninput="updateSrSlider(this.value)" aria-label="超分对比滑块" />
+              </div>
+              <div class="hds-subheader">
+                <span>已拍成片</span>
+                <span class="tnum" id="galleryCountLabel">3 张</span>
+              </div>
+              <div class="gallery-grid" id="galleryGridContainer"></div>
+            </div>
+          </div>
+
+          <!-- 7. Watermark Config & Anti-Tamper Verify Sheet -->
+          <div class="hds-sheet sheet-compact" id="sheetWatermark">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">工程水印与验真</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetWatermark')">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-subheader"><span>当前项目字段</span></div>
+              <div class="hds-list-group">
+                <button class="hds-list-item" onclick="cycleWatermarkProject()">
+                  <span class="hds-item-label">施工部位</span>
+                  <span class="hds-item-right"><span id="wmProjectValue">锦江三期B2</span><span class="hds-chevron">›</span></span>
+                </button>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">硬件签名</span>
+                  <span class="hds-item-right tnum" style="color:var(--signal-green);">● HUKS #PC-8F3A</span>
+                </div>
+              </div>
+              <div class="hds-subheader"><span>离线防篡改校验</span></div>
+              <div class="hds-list-group">
+                <button class="hds-list-item" onclick="runVerifySimulation(true)">
+                  <span class="hds-item-label">校验最新原图</span>
+                  <span class="hds-item-right"><span id="verifyResultBadge">通过</span><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="runVerifySimulation(false)">
+                  <span class="hds-item-label">模拟被裁剪篡改图</span>
+                  <span class="hds-item-right"><span class="hds-chevron">›</span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Dual-Device Quick Link Sheet -->
+          <div class="hds-sheet sheet-compact" id="sheetCollab">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">双机协同</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetCollab')">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-subheader"><span>同账号可信设备</span></div>
+              <div class="hds-list-group">
+                <button class="hds-list-item" onclick="closeSheet('sheetCollab'); switchStage('dual')">
+                  <span class="hds-item-label">MatePad Pro 13.2</span>
+                  <span class="hds-item-right tnum"><span style="color:var(--signal-green);">● 28ms</span><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="showToast('已同步手表快门')">
+                  <span class="hds-item-label">HUAWEI WATCH 5</span>
+                  <span class="hds-item-right"><span>遥控就绪</span><span class="hds-chevron">›</span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. Offline Security Technical Sheet (Opened by 14px Lock Icon) -->
+          <div class="hds-sheet sheet-compact" id="sheetSecurity">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">端侧安全架构</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetSecurity')">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-list-group">
+                <div class="hds-list-item">
+                  <span class="hds-item-label">Core Vision Kit</span>
+                  <span class="hds-item-right">NPU 离线推理</span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">HUKS 密钥库</span>
+                  <span class="hds-item-right">TEE 硬件签名</span>
+                </div>
+                <div class="hds-list-item">
+                  <span class="hds-item-label">网络上传流量</span>
+                  <span class="hds-item-right tnum">0 KB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. Celia Intents Sheet (Opened by Home Indicator Bar) -->
+          <div class="hds-sheet sheet-compact" id="sheetCelia">
+            <div class="hds-drag-bar"></div>
+            <div class="hds-sheet-header">
+              <div class="hds-sheet-title">小艺意图</div>
+              <button class="hds-close-btn" onclick="closeSheet('sheetCelia')">✕</button>
+            </div>
+            <div class="hds-sheet-body">
+              <div class="hds-list-group">
+                <button class="hds-list-item" onclick="triggerCeliaIntent('pose')">
+                  <span class="hds-item-label">人像骨骼构图</span>
+                  <span class="hds-item-right"><span>执行</span><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="triggerCeliaIntent('watermark')">
+                  <span class="hds-item-label">工程水印打卡</span>
+                  <span class="hds-item-right"><span>执行</span><span class="hds-chevron">›</span></span>
+                </button>
+                <button class="hds-list-item" onclick="triggerCeliaIntent('dual')">
+                  <span class="hds-item-label">双机无线监看</span>
+                  <span class="hds-item-right"><span>执行</span><span class="hds-chevron">›</span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- HDS CustomDialog 1: Huawei AppGallery Privacy Consent -->
+          <div class="hds-dialog-mask" id="dialogPrivacyConsent">
+            <div class="hds-dialog">
+              <div class="hds-dialog-content">
+                <div class="hds-dialog-title">温馨提示</div>
+                <div class="hds-dialog-body">
+                  欢迎使用 ProCam。所有构图分析、图像超分与防伪签名均在您的设备端侧离线完成，照片不会上传至任何服务器。仅在取景与工程水印开启时按需调用相机与位置权限。请阅读<span class="hds-dialog-link" onclick="closeDialog('dialogPrivacyConsent'); openDocSheet('userAgreement')">《用户协议》</span>与<span class="hds-dialog-link" onclick="closeDialog('dialogPrivacyConsent'); openDocSheet('privacyPolicy')">《隐私政策》</span>。
+                </div>
+              </div>
+              <div class="hds-dialog-actions">
+                <button class="hds-dialog-btn" onclick="closeDialog('dialogPrivacyConsent'); showToast('已模拟退出应用')">不同意并退出</button>
+                <button class="hds-dialog-btn primary" onclick="closeDialog('dialogPrivacyConsent'); showToast('已完成合规授权')">同意并继续</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- HDS CustomDialog 2: Wipe Local Data Confirmation -->
+          <div class="hds-dialog-mask" id="dialogWipeConfirm">
+            <div class="hds-dialog">
+              <div class="hds-dialog-content">
+                <div class="hds-dialog-title">抹除本地数据</div>
+                <div class="hds-dialog-body" style="text-align:center;">
+                  确认清空本机保存的全部拍摄记录、水印配置与缓存？此操作不可撤销。
+                </div>
+              </div>
+              <div class="hds-dialog-actions">
+                <button class="hds-dialog-btn" onclick="closeDialog('dialogWipeConfirm')">取消</button>
+                <button class="hds-dialog-btn danger" onclick="confirmWipeData()">确认抹除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast -->
+          <div class="hds-toast" id="phoneToast">已保存</div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DUAL-DEVICE MONITOR ==================== -->
+    <section class="stage-panel" id="stage-dual">
+      <div class="dual-stage-grid">
+
+        <!-- Left Unit: Host Tripod Phone -->
+        <div class="dual-unit">
+          <div class="dual-label tnum">
+            <span class="dot-live"></span>
+            <span>主机 · Pura 80 Ultra (三脚架)</span>
+          </div>
+          <div class="device-compact">
+            <div class="device-screen">
+              <div class="sys-statusbar" style="height:38px;">
+                <span class="tnum">09:30</span>
+                <span class="tnum" style="font-size:11px; color:var(--signal-green);">● 推流中 28ms</span>
+              </div>
+              <div class="cam-telemetry">
+                <span class="tnum" id="dualHostTelemetry">24mm · f/1.6 · 原色</span>
+                <span class="tnum" id="dualShotCounter">已拍 3</span>
+              </div>
+              <div class="cam-viewfinder-wrap">
+                <div class="cam-viewfinder" id="dualHostVf">
+                  <svg class="vf-scene vf-tone-original" id="dualHostSvg" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice">
+                    <rect width="360" height="500" fill="#222933"/>
+                    <polygon points="0,335 360,295 360,500 0,500" fill="#181B20"/>
+                    <polygon points="0,80 185,135 185,365 0,415" fill="#464E59" opacity="0.72"/>
+                    <g transform="translate(238, 224)">
+                      <circle cx="0" cy="-18" r="16" fill="#E8C9B0"/>
+                      <path d="M-24,22 C-24,-2 24,-2 24,22 L30,92 L-30,92 Z" fill="#D8D4CC"/>
+                    </g>
+                    <path d="M0,166 H360 M0,333 H360 M120,0 V500 M240,0 V500" stroke="rgba(255,255,255,0.2)" stroke-width="0.7"/>
+                  </svg>
+                  <div class="vf-focus-reticle" id="dualHostReticle"></div>
+                  <div class="countdown-num" id="dualHostCountdown">3</div>
+                  <div class="vf-shutter-flash" id="dualHostFlash"></div>
+                </div>
+              </div>
+              <div class="cam-deck" style="padding:14px 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--cam-muted);">
+                  <span>软总线硬编 H.265</span>
+                  <button class="wb-btn" style="height:26px; background:rgba(255,255,255,0.1); color:#FAFAFA; border:none;" onclick="switchStage('phone')">返回单机</button>
+                </div>
+              </div>
+              <div class="sys-homebar-wrap"><div class="sys-homebar"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Unit: Wireless Remote Monitor -->
+        <div class="dual-unit">
+          <div class="dual-label tnum">
+            <span class="dot-live"></span>
+            <span>副机 · Mate 70 Pro (无线取景器)</span>
+          </div>
+          <div class="device-compact">
+            <div class="device-screen">
+              <div class="sys-statusbar" style="height:38px;">
+                <span class="tnum">09:30</span>
+                <span class="tnum" style="font-size:11px; color:var(--cam-muted);">遥控端</span>
+              </div>
+              <div class="cam-telemetry">
+                <span class="tnum">点击画面远端对焦</span>
+                <span class="tnum" id="dualTimerState">即时快门</span>
+              </div>
+              <div class="cam-viewfinder-wrap">
+                <div class="cam-viewfinder" id="dualRemoteVf" onclick="triggerRemoteFocus(event)">
+                  <svg class="vf-scene vf-tone-original" id="dualRemoteSvg" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice">
+                    <rect width="360" height="500" fill="#222933"/>
+                    <polygon points="0,335 360,295 360,500 0,500" fill="#181B20"/>
+                    <polygon points="0,80 185,135 185,365 0,415" fill="#464E59" opacity="0.72"/>
+                    <g transform="translate(238, 224)">
+                      <circle cx="0" cy="-18" r="16" fill="#E8C9B0"/>
+                      <path d="M-24,22 C-24,-2 24,-2 24,22 L30,92 L-30,92 Z" fill="#D8D4CC"/>
+                    </g>
+                    <path d="M0,166 H360 M0,333 H360 M120,0 V500 M240,0 V500" stroke="rgba(255,255,255,0.2)" stroke-width="0.7"/>
+                  </svg>
+                  <div class="vf-focus-reticle" id="dualRemoteReticle"></div>
+                  <div class="countdown-num" id="dualRemoteCountdown">3</div>
+                  <div class="vf-shutter-flash" id="dualRemoteFlash"></div>
+                </div>
+              </div>
+
+              <!-- Remote Control Deck -->
+              <div class="cam-deck">
+                <div class="cam-tone-list">
+                  <button class="cam-tone-item active" data-dualtone="original" onclick="setDualTone('original', '原色', this)">原色</button>
+                  <button class="cam-tone-item" data-dualtone="vivid" onclick="setDualTone('vivid', '鲜艳', this)">鲜艳</button>
+                  <button class="cam-tone-item" data-dualtone="bright" onclick="setDualTone('bright', '明快', this)">明快</button>
+                  <button class="cam-tone-item" data-dualtone="mono" onclick="setDualTone('mono', '黑白', this)">黑白</button>
+                </div>
+                <div class="cam-shutter-row">
+                  <button class="cam-flip-btn" id="btnDualMirror" onclick="toggleDualMirror()" title="镜像预览" style="font-size:12px; font-weight:500;">
+                    镜像
+                  </button>
+                  <button class="cam-shutter-btn" id="btnRemoteShutter" onclick="fireRemoteShutter()" aria-label="远程快门">
+                    <span class="cam-shutter-core"></span>
+                  </button>
+                  <button class="cam-flip-btn tnum" id="btnDualTimer" onclick="toggleDualTimer()" title="延时快门" style="font-size:12px; font-weight:600;">
+                    关闭
+                  </button>
+                </div>
+              </div>
+              <div class="sys-homebar-wrap"><div class="sys-homebar"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SERVICE CARDS & LIVE VIEW ==================== -->
+    <section class="stage-panel" id="stage-cards">
+      <div class="cards-showcase">
+
+        <!-- Form Kit 2x2 Card -->
+        <div class="showcase-panel">
+          <div class="showcase-head">
+            <span>Form Kit · 2×2 光学速启卡片</span>
+            <span class="tnum">176×176 vp</span>
+          </div>
+          <div class="form-card-2x2">
+            <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600;">
+              <span>ProCam</span>
+              <span style="width:6px; height:6px; border-radius:50%; background:var(--focus-amber);"></span>
+            </div>
+            <div class="fc-grid-4">
+              <button class="fc-action-tile" onclick="jumpFromCard('grid')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+                <span>构图</span>
+              </button>
+              <button class="fc-action-tile" onclick="jumpFromCard('wm')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>
+                <span>水印</span>
+              </button>
+              <button class="fc-action-tile" onclick="jumpFromCard('vivid')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>色卡</span>
+              </button>
+              <button class="fc-action-tile" onclick="switchStage('dual')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="11" height="15" rx="2"/><rect x="14" y="8" width="7" height="12" rx="1.5"/></svg>
+                <span>监看</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Kit 2x4 Engineering Card -->
+        <div class="showcase-panel">
+          <div class="showcase-head">
+            <span>Form Kit · 2×4 工程打卡卡片</span>
+            <span class="tnum">360×176 vp</span>
+          </div>
+          <div class="form-card-2x4">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span style="font-size:14px; font-weight:600;">锦江三期B2</span>
+              <span class="tnum" style="font-size:12px; color:rgba(255,255,255,0.55);">今日 <strong style="color:var(--focus-amber); font-size:16px;" id="cardTodayCount">3</strong> 张</span>
+            </div>
+            <div class="tnum" style="font-family:var(--font-mono); font-size:11.5px; color:rgba(255,255,255,0.62); display:flex; align-items:center; gap:6px;">
+              <span style="width:6px; height:6px; border-radius:50%; background:var(--signal-green);"></span>
+              <span>09:30 · HUKS #PC-8F3A</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:2px;">
+              <button onclick="jumpFromCard('wm')" style="flex:1; height:34px; border-radius:999px; background:var(--focus-amber); color:#111111; font-size:12.5px; font-weight:600;">打卡</button>
+              <button onclick="jumpFromCard('verify')" style="flex:1; height:34px; border-radius:999px; background:rgba(255,255,255,0.1); color:#FAFAFA; font-size:12.5px; font-weight:500;">验真</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live View Kit Capsule & Lockscreen Card -->
+        <div class="showcase-panel" style="grid-column: 1 / -1;">
+          <div class="showcase-head">
+            <span>Live View Kit · 实况窗胶囊态与展开态</span>
+            <button class="wb-btn" style="height:28px;" onclick="demoLiveViewCountdown()">触发倒计时</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="tnum" style="height:28px; padding:0 12px; border-radius:999px; background:#141416; color:#FAFAFA; font-size:12px; display:inline-flex; align-items:center; gap:7px; border:0.5px solid rgba(255,255,255,0.16);">
+              <span class="dot-live"></span>
+              <span id="lvCapsuleDemoText">监看 · 28ms</span>
+            </div>
+          </div>
+          <div class="liveview-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600;">
+                <span class="dot-live"></span>
+                <span>MatePad Pro 协同中</span>
+              </div>
+              <span class="tnum" id="lvRemainLabel" style="font-family:var(--font-mono); font-size:12px; color:var(--focus-amber);">28ms · 已拍 3</span>
+            </div>
+            <div class="lv-progress-track">
+              <div class="lv-progress-bar" id="lvDemoBar" style="width:100%;"></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button onclick="demoLiveViewCountdown()" style="height:30px; padding:0 14px; border-radius:999px; background:var(--focus-amber); color:#111111; font-size:12px; font-weight:600;">快门</button>
+              <button onclick="switchStage('dual')" style="height:30px; padding:0 14px; border-radius:999px; background:rgba(255,255,255,0.1); color:#FAFAFA; font-size:12px;">打开监看</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       3. Design Specification Modal (Tokens, ArkUI Components, Benchmarks)
+       ======================================================================== -->
+  <div class="spec-modal-mask" id="specModalMask" onclick="if(event.target===this) closeSpecModal()">
+    <div class="spec-modal">
+      <div class="hds-sheet-header" style="border-bottom: 0.5px solid var(--hds-divider);">
+        <div class="hds-sheet-title">ProCam 设计规范</div>
+        <button class="hds-close-btn" onclick="closeSpecModal()">✕</button>
+      </div>
+      <div class="hds-sheet-body">
+        <div class="hds-subheader"><span>对标精品软件</span></div>
+        <div class="hds-list-group">
+          <div class="hds-list-item">
+            <span class="hds-item-label">华为 XMAGE 原生相机</span>
+            <span class="hds-item-right">原色/鲜艳/明快/黑白影调</span>
+          </div>
+          <div class="hds-list-item">
+            <span class="hds-item-label">Leica LUX</span>
+            <span class="hds-item-right">暗房黑金克制光学界面</span>
+          </div>
+          <div class="hds-list-item">
+            <span class="hds-item-label">Halide Mark II</span>
+            <span class="hds-item-right">零底栏几何动态引导</span>
+          </div>
+        </div>
+        <div class="hds-subheader"><span>专属色板 Token (92% 中性 + 8% 对焦黄)</span></div>
+        <div class="swatch-grid tnum">
+          <div class="swatch-item"><span class="swatch-dot" style="background:#0A0A0A;"></span><div><div>Optical Canvas</div><div style="opacity:0.6;">#0A0A0A</div></div></div>
+          <div class="swatch-item"><span class="swatch-dot" style="background:#161618;"></span><div><div>Control Deck</div><div style="opacity:0.6;">#161618</div></div></div>
+          <div class="swatch-item"><span class="swatch-dot" style="background:#FFD60A;"></span><div><div>Focus Amber</div><div style="opacity:0.6;">#FFD60A</div></div></div>
+          <div class="swatch-item"><span class="swatch-dot" style="background:#30D158;"></span><div><div>Signal Green</div><div style="opacity:0.6;">#30D158 (1s)</div></div></div>
+        </div>
+        <div class="hds-subheader"><span>HarmonyOS NEXT 原生组件 (.hds-*)</span></div>
+        <div class="hds-list-group">
+          <div class="hds-list-item"><span class="hds-item-label">Navigation / Search / SegmentButton</span><span class="hds-item-right tnum">26px / 36px / 34px</span></div>
+          <div class="hds-list-item"><span class="hds-item-label">ListItemGroup / Toggle</span><span class="hds-item-right tnum">52px / 44×24px</span></div>
+          <div class="hds-list-item"><span class="hds-item-label">bindSheet / CustomDialog</span><span class="hds-item-right tnum">28px / 24px</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. Modular Vanilla JS Controller
+       ======================================================================== -->
+  <script>
+    const state = {
+      theme: 'dark',
+      stage: 'phone',
+      gridIndex: 0, // 0: thirds, 1: spiral, 2: skeleton, 3: off
+      gridModes: ['thirds', 'spiral', 'skeleton', 'off'],
+      gridNames: ['三分', '螺旋', '骨骼', '无网格'],
+      watermarkOn: true,
+      wmProjectIndex: 0,
+      wmProjects: ['锦江三期B2', '天府大道管廊', '地铁四号线东段'],
+      aligned: false,
+      subjectPos: { x: 152, y: 232 }, // in 360x500 SVG space; target is (240, 190)
+      targetPos: { x: 240, y: 190 },
+      zoomScale: 1.0,
+      tone: 'original',
+      frontLens: false,
+      liveCapsuleEnabled: true,
+      autoShutter: false,
+      isPro: false,
+      selectedPlan: { id: 'lifetime', price: '¥28' },
+      dualMirror: false,
+      dualTimerSec: 0,
+      galleryFilter: 'all',
+      sheetStack: [],
+      photos: [
+        { id: 'PC-8F3A', time: '09:30', proj: '锦江三期B2', wm: true, tone: '原色', hue: '#2A3340' },
+        { id: 'PC-7C19', time: '09:18', proj: '锦江三期B2', wm: true, tone: '鲜艳', hue: '#342B38' },
+        { id: 'PC-5E02', time: '08:52', proj: '人像构图', wm: false, tone: '黑白', hue: '#262626' }
+      ]
+    };
+
+    const LEGAL_DOCS = {
+      userAgreement: {
+        title: '用户协议',
+        html: `
+          <h4>1. 服务范围</h4>
+          <p>ProCam 为 HarmonyOS NEXT 原生摄影与工程水印工具，提供端侧构图辅助、XMAGE 影调预览、分布式双机监看与防篡改水印能力。</p>
+          <h4>2. 本地处理原则</h4>
+          <p>您的全部拍摄原片、构图检测及超分计算均在终端本地执行，应用不包含云相册存储或后台静默上传逻辑。</p>
+          <h4>3. 知识产权与授权</h4>
+          <p>用户拍摄生成的全部影像著作权归用户本人所有；Pro 买断权益绑定华为账号，支持同账号多端恢复购买。</p>
+        `
+      },
+      privacyPolicy: {
+        title: '隐私政策',
+        html: `
+          <h4>1. 信息收集范围</h4>
+          <p>我们仅在您主动使用对应功能时调用最小系统权限：取景拍照使用 Camera Kit；工程水印按需读取系统经纬度与时间戳；双机监看通过分布式软总线在同账号设备间点对点传输视频流。</p>
+          <h4>2. 本地存储与加密说明</h4>
+          <p>防伪水印签名私钥由鸿蒙通用密钥库（HUKS）在硬件可信执行环境（TEE）内生成并保管，私钥永不出端。</p>
+          <h4>3. 权限撤回方式</h4>
+          <p>您可随时在「系统设置 - 隐私和安全」或本应用「设置 - 隐私与数据安全」中撤回权限或抹除全部本地数据。</p>
+          <h4>4. 未成年人保护</h4>
+          <p>本应用不采集任何人脸生物识别特征入库，严格遵循《个人信息保护法》与未成年人网络保护条例。</p>
+        `
+      },
+      infoCollection: {
+        title: '个人信息收集清单',
+        html: `
+          <h4>相机画面流（端侧实时内存）</h4>
+          <p>用途：实时取景预览、骨骼构图对齐计算。存储方式：仅内存瞬时处理，不落盘、不上传。</p>
+          <h4>精确/模糊位置信息（选填）</h4>
+          <p>用途：开启工程防伪水印时合成地理坐标。拒绝授权时自动降级为纯时间戳水印。</p>
+          <h4>设备购买凭证（IAP Kit）</h4>
+          <p>用途：校验 Pro 专业版买断或恢复购买状态，由华为应用内支付服务直接核验。</p>
+        `
+      },
+      thirdPartyShare: {
+        title: '第三方信息共享清单',
+        html: `
+          <h4>零第三方商业 SDK 声明</h4>
+          <p>ProCam 未集成任何第三方广告 SDK、第三方行为统计 SDK 或社交追踪代码。</p>
+          <h4>系统原生能力调用说明</h4>
+          <p>仅调用华为 HarmonyOS NEXT 系统级 Camera Kit、Core Vision Kit、Location Kit、HUKS 与 IAP Kit，无外部数据共享行为。</p>
+        `
+      },
+      memberAgreement: {
+        title: '会员服务协议',
+        html: `
+          <h4>1. 计费与买断说明</h4>
+          <p>「专业买断」为一次性付费（¥28），永久解锁个人全套色卡、双机监看与端侧超分；「团队年费」按年度订阅计费。</p>
+          <h4>2. 恢复购买</h4>
+          <p>更换鸿蒙设备或重装应用后，登录同一华为账号点击「恢复购买」即可无感同步权益。</p>
+        `
+      }
+    };
+
+    /* ==================== Stage & Theme Switching ==================== */
+    function switchStage(stageName) {
+      state.stage = stageName;
+      document.querySelectorAll('.wb-seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.stage === stageName);
+      });
+      document.querySelectorAll('.stage-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'stage-' + stageName);
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const isDark = state.theme === 'dark';
+      document.getElementById('wbThemeLabel').textContent = isDark ? '深色' : '浅色';
+      document.getElementById('toggleDarkTheme').classList.toggle('on', isDark);
+      document.getElementById('wbThemeIcon').innerHTML = isDark
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+        : '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+    }
+
+    /* ==================== Composition Grid & Geometric Guidance ==================== */
+    function renderGridOverlay() {
+      const svg = document.getElementById('vfGridSvg');
+      const mode = state.gridModes[state.gridIndex];
+      document.getElementById('hudGridTag').textContent = state.gridNames[state.gridIndex];
+      document.getElementById('btnGrid').classList.toggle('is-active', mode !== 'off');
+
+      if (mode === 'thirds') {
+        svg.innerHTML = `
+          <path d="M0,166.6 H360 M0,333.3 H360 M120,0 V500 M240,0 V500" stroke="rgba(255,255,255,0.24)" stroke-width="0.75"/>
+        `;
+      } else if (mode === 'spiral') {
+        svg.innerHTML = `
+          <rect x="0.5" y="0.5" width="359" height="499" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.75"/>
+          <line x1="0" y1="309" x2="360" y2="309" stroke="rgba(255,255,255,0.2)" stroke-width="0.75"/>
+          <line x1="222" y1="0" x2="222" y2="309" stroke="rgba(255,255,255,0.2)" stroke-width="0.75"/>
+          <path d="M 0 500 A 360 360 0 0 1 360 140 A 222 222 0 0 1 138 362 A 138 138 0 0 1 276 224 A 84 84 0 0 1 192 308"
+                fill="none" stroke="rgba(255,214,10,0.52)" stroke-width="1.1"/>
+        `;
+      } else if (mode === 'skeleton') {
+        const tx = state.targetPos.x;
+        const ty = state.targetPos.y;
+        svg.innerHTML = `
+          <g stroke="rgba(255,214,10,0.55)" stroke-width="1.2" fill="none" stroke-dasharray="3 3">
+            <circle cx="${tx}" cy="${ty - 18}" r="14"/>
+            <line x1="${tx - 20}" y1="${ty + 6}" x2="${tx + 20}" y2="${ty + 6}"/>
+            <line x1="${tx}" y1="${ty - 4}" x2="${tx}" y2="${ty + 48}"/>
+            <line x1="${tx - 20}" y1="${ty + 6}" x2="${tx - 28}" y2="${ty + 44}"/>
+            <line x1="${tx + 20}" y1="${ty + 6}" x2="${tx + 24}" y2="${ty + 42}"/>
+          </g>
+        `;
+      } else {
+        svg.innerHTML = '';
+      }
+    }
+
+    function cycleGridMode() {
+      state.gridIndex = (state.gridIndex + 1) % state.gridModes.length;
+      renderGridOverlay();
+    }
+
+    let settleTimer = null;
+
+    function applySubjectPosition(x, y, checkSnap = true) {
+      state.subjectPos.x = Math.max(60, Math.min(300, x));
+      state.subjectPos.y = Math.max(90, Math.min(400, y));
+
+      const dist = Math.hypot(state.subjectPos.x - state.targetPos.x, state.subjectPos.y - state.targetPos.y);
+      if (checkSnap && dist < 24) {
+        state.subjectPos.x = state.targetPos.x;
+        state.subjectPos.y = state.targetPos.y;
+      }
+
+      const isNowAligned = Math.hypot(state.subjectPos.x - state.targetPos.x, state.subjectPos.y - state.targetPos.y) < 4;
+
+      // Update SVG Subject Group
+      document.getElementById('svgSubjectGroup').setAttribute(
+        'transform',
+        `translate(${state.subjectPos.x}, ${state.subjectPos.y + 34})`
+      );
+
+      // Update Bounding Box Percentage
+      const box = document.getElementById('vfSubjectBox');
+      box.style.left = ((state.subjectPos.x / 360) * 100).toFixed(2) + '%';
+      box.style.top = (((state.subjectPos.y + 34) / 500) * 100).toFixed(2) + '%';
+
+      // Update Guide Vector Arrow
+      const vec = document.getElementById('vfGuideVector');
+      const dot = document.getElementById('vfTargetDot');
+      const layer = document.getElementById('vfGuideLayer');
+      const handle = document.getElementById('btnAlignHandle');
+      const handleText = document.getElementById('alignHandleText');
+
+      if (isNowAligned) {
+        vec.setAttribute('opacity', '0');
+        dot.setAttribute('opacity', '0');
+        handle.classList.remove('is-offset');
+        handle.classList.add('is-locked');
+        handleText.textContent = '重置';
+
+        if (!state.aligned) {
+          state.aligned = true;
+          clearTimeout(settleTimer);
+          layer.classList.remove('state-settled');
+          layer.classList.add('state-aligned');
+          tickApertureTelemetry();
+
+          // Transition from Signal Green back to restrained hairlines after 1s
+          settleTimer = setTimeout(() => {
+            layer.classList.remove('state-aligned');
+            layer.classList.add('state-settled');
+          }, 1000);
+
+          if (state.autoShutter) {
+            setTimeout(() => fireShutter(), 320);
+          }
+        }
+      } else {
+        state.aligned = false;
+        clearTimeout(settleTimer);
+        layer.classList.remove('state-aligned', 'state-settled');
+        vec.setAttribute('opacity', '1');
+        dot.setAttribute('opacity', '1');
+        vec.setAttribute('x1', state.subjectPos.x);
+        vec.setAttribute('y1', state.subjectPos.y + 18);
+        vec.setAttribute('x2', state.targetPos.x - 6);
+        vec.setAttribute('y2', state.targetPos.y + 20);
+        dot.setAttribute('cx', state.targetPos.x);
+        dot.setAttribute('cy', state.targetPos.y + 20);
+
+        handle.classList.add('is-offset');
+        handle.classList.remove('is-locked');
+        handleText.textContent = '对齐';
+      }
+    }
+
+    function toggleSubjectAlignment() {
+      if (state.aligned) {
+        applySubjectPosition(144, 238, false);
+      } else {
+        applySubjectPosition(state.targetPos.x, state.targetPos.y, true);
+      }
+    }
+
+    function tickApertureTelemetry() {
+      const el = document.getElementById('hudAperture');
+      el.classList.add('tick-amber');
+      setTimeout(() => el.classList.remove('tick-amber'), 900);
+    }
+
+    /* Drag Subject Directly Inside Viewfinder */
+    let draggingSubject = false;
+    function startDragSubject(e) {
+      e.stopPropagation();
+      draggingSubject = true;
+      const vf = document.getElementById('mainViewfinder');
+      const moveHandler = (ev) => {
+        if (!draggingSubject) return;
+        const pt = ev.touches ? ev.touches[0] : ev;
+        const rect = vf.getBoundingClientRect();
+        const svgX = ((pt.clientX - rect.left) / rect.width) * 360;
+        const svgY = ((pt.clientY - rect.top) / rect.height) * 500 - 34;
+        applySubjectPosition(svgX, svgY, true);
+      };
+      const upHandler = () => {
+        draggingSubject = false;
+        window.removeEventListener('mousemove', moveHandler);
+        window.removeEventListener('mouseup', upHandler);
+        window.removeEventListener('touchmove', moveHandler);
+        window.removeEventListener('touchend', upHandler);
+      };
+      window.addEventListener('mousemove', moveHandler);
+      window.addEventListener('mouseup', upHandler);
+      window.addEventListener('touchmove', moveHandler, { passive: true });
+      window.addEventListener('touchend', upHandler);
+    }
+
+    /* Tap-to-Focus on Viewfinder */
+    let focusHideTimer = null;
+    function handleViewfinderTap(e) {
+      if (draggingSubject) return;
+      const vf = document.getElementById('mainViewfinder');
+      const rect = vf.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const reticle = document.getElementById('vfFocusReticle');
+      reticle.style.left = x + 'px';
+      reticle.style.top = y + 'px';
+      reticle.classList.remove('visible');
+      void reticle.offsetWidth;
+      reticle.classList.add('visible');
+
+      tickApertureTelemetry();
+      clearTimeout(focusHideTimer);
+      focusHideTimer = setTimeout(() => reticle.classList.remove('visible'), 1300);
+    }
+
+    /* ==================== Camera Optics: Zoom, XMAGE Tone, Watermark, Shutter ==================== */
+    function setZoom(label, focalText, apertureText, scaleVal) {
+      state.zoomScale = scaleVal;
+      document.querySelectorAll('.cam-zoom-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.zoom === label);
+      });
+      document.getElementById('hudFocal').textContent = focalText;
+      document.getElementById('hudAperture').textContent = apertureText;
+      updateSceneTransform();
+      tickApertureTelemetry();
+    }
+
+    function setTone(toneKey) {
+      state.tone = toneKey;
+      document.querySelectorAll('#stage-phone .cam-tone-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tone === toneKey);
+      });
+      const svg = document.getElementById('vfSceneSvg');
+      svg.classList.remove('vf-tone-original', 'vf-tone-vivid', 'vf-tone-bright', 'vf-tone-mono');
+      svg.classList.add('vf-tone-' + toneKey);
+    }
+
+    function flipLens() {
+      state.frontLens = !state.frontLens;
+      document.getElementById('btnLensFlip').classList.toggle('flipped', state.frontLens);
+      updateSceneTransform();
+    }
+
+    function updateSceneTransform() {
+      const svg = document.getElementById('vfSceneSvg');
+      const flipX = state.frontLens ? -1 : 1;
+      svg.style.transform = `scale(${state.zoomScale * flipX}, ${state.zoomScale})`;
+    }
+
+    function toggleWatermark() {
+      state.watermarkOn = !state.watermarkOn;
+      document.getElementById('btnWatermark').classList.toggle('is-active', state.watermarkOn);
+      document.getElementById('vfWatermark').classList.toggle('hidden', !state.watermarkOn);
+      pulseLockIcon();
+    }
+
+    function pulseLockIcon() {
+      const lock = document.getElementById('btnOfflineLock');
+      lock.classList.remove('pulsing');
+      void lock.offsetWidth;
+      lock.classList.add('pulsing');
+    }
+
+    function fireShutter() {
+      const flash = document.getElementById('vfShutterFlash');
+      const shutterBtn = document.getElementById('btnMainShutter');
+      const thumbBtn = document.getElementById('btnAlbumThumb');
+
+      shutterBtn.classList.add('firing');
+      flash.classList.add('active');
+      pulseLockIcon();
+
+      setTimeout(() => {
+        flash.classList.remove('active');
+        shutterBtn.classList.remove('firing');
+      }, 95);
+
+      const newHash = 'PC-' + Math.floor(1000 + Math.random() * 8999).toString(16).toUpperCase();
+      const toneMap = { original: '原色', vivid: '鲜艳', bright: '明快', mono: '黑白' };
+      state.photos.unshift({
+        id: newHash,
+        time: '09:31',
+        proj: state.watermarkOn ? state.wmProjects[state.wmProjectIndex] : '光学成片',
+        wm: state.watermarkOn,
+        tone: toneMap[state.tone],
+        hue: state.tone === 'mono' ? '#2B2B2B' : '#293544'
+      });
+
+      document.getElementById('wmLineHash').textContent = 'HUKS #' + newHash;
+      updatePhotoCounters();
+
+      thumbBtn.classList.remove('pop');
+      void thumbBtn.offsetWidth;
+      thumbBtn.classList.add('pop');
+    }
+
+    function updatePhotoCounters() {
+      const total = state.photos.length;
+      document.getElementById('albumCountBadge').textContent = total;
+      document.getElementById('galleryCountLabel').textContent = total + ' 张';
+      document.getElementById('dualShotCounter').textContent = '已拍 ' + total;
+      document.getElementById('cardTodayCount').textContent = total;
+      document.getElementById('lvRemainLabel').textContent = '28ms · 已拍 ' + total;
+      renderGalleryGrid();
+    }
+
+    /* ==================== Sheets & Dialogs Management ==================== */
+    function openSheet(id) {
+      state.sheetStack = [id];
+      document.querySelectorAll('.hds-sheet').forEach(s => s.classList.remove('open'));
+      document.getElementById(id).classList.add('open');
+      document.getElementById('phoneBackdrop').classList.add('open');
+      if (id === 'sheetGallery') renderGalleryGrid();
+    }
+
+    function openSubSheet(id) {
+      if (!state.sheetStack.includes(id)) state.sheetStack.push(id);
+      document.getElementById(id).classList.add('open');
+      document.getElementById('phoneBackdrop').classList.add('open');
+    }
+
+    function closeSheet(id) {
+      document.getElementById(id).classList.remove('open');
+      state.sheetStack = state.sheetStack.filter(item => item !== id);
+      if (state.sheetStack.length === 0) {
+        document.getElementById('phoneBackdrop').classList.remove('open');
+      }
+    }
+
+    function closeTopSheet() {
+      if (state.sheetStack.length === 0) return;
+      const topId = state.sheetStack[state.sheetStack.length - 1];
+      closeSheet(topId);
+    }
+
+    function openDialog(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeDialog(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('phoneToast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+    }
+
+    /* ==================== Settings, Compliance & Gallery Logic ==================== */
+    function toggleLiveViewSetting() {
+      state.liveCapsuleEnabled = !state.liveCapsuleEnabled;
+      document.getElementById('toggleLiveCapsule').classList.toggle('on', state.liveCapsuleEnabled);
+      document.getElementById('phoneLiveCapsule').classList.toggle('hidden', !state.liveCapsuleEnabled);
+    }
+
+    function toggleAutoShutter() {
+      state.autoShutter = !state.autoShutter;
+      document.getElementById('toggleAutoShutter').classList.toggle('on', state.autoShutter);
+      showToast(state.autoShutter ? '自动快门已开启' : '自动快门已关闭');
+    }
+
+    function selectPlan(planId, price) {
+      state.selectedPlan = { id: planId, price };
+      document.getElementById('planLifetime').classList.toggle('selected', planId === 'lifetime');
+      document.getElementById('planTeam').classList.toggle('selected', planId === 'team');
+      document.getElementById('btnBuyPro').textContent = '立即解锁 ' + price;
+    }
+
+    function purchasePro() {
+      state.isPro = true;
+      document.getElementById('memberStatusText').textContent = 'ProCam Pro';
+      closeSheet('sheetPro');
+      showToast('已解锁 ProCam Pro');
+    }
+
+    function restorePurchase() {
+      state.isPro = true;
+      document.getElementById('memberStatusText').textContent = 'ProCam Pro';
+      showToast('已恢复华为账号购买权益');
+    }
+
+    function openDocSheet(docKey) {
+      const doc = LEGAL_DOCS[docKey];
+      if (!doc) return;
+      document.getElementById('legalDocTitle').textContent = doc.title;
+      document.getElementById('legalDocContent').innerHTML = doc.html;
+      openSubSheet('sheetLegalDoc');
+    }
+
+    function exportLocalBackup() {
+      pulseLockIcon();
+      showToast(`已导出加密备份 (${state.photos.length} 张)`);
+    }
+
+    function confirmWipeData() {
+      state.photos = [];
+      state.isPro = false;
+      document.getElementById('memberStatusText').textContent = '免费版';
+      closeDialog('dialogWipeConfirm');
+      updatePhotoCounters();
+      showToast('已抹除本地数据');
+    }
+
+    function restoreDemoPhotos() {
+      state.photos = [
+        { id: 'PC-8F3A', time: '09:30', proj: '锦江三期B2', wm: true, tone: '原色', hue: '#2A3340' },
+        { id: 'PC-7C19', time: '09:18', proj: '锦江三期B2', wm: true, tone: '鲜艳', hue: '#342B38' },
+        { id: 'PC-5E02', time: '08:52', proj: '人像构图', wm: false, tone: '黑白', hue: '#262626' }
+      ];
+      updatePhotoCounters();
+      showToast('已恢复演示数据');
+    }
+
+    function switchFeedbackTab(btn) {
+      document.querySelectorAll('#feedbackSeg .hds-seg-item').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function submitFeedback() {
+      document.getElementById('feedbackInput').value = '';
+      closeSheet('sheetFeedback');
+      showToast('反馈已提交');
+    }
+
+    function setGalleryFilter(filter, btn) {
+      state.galleryFilter = filter;
+      btn.parentElement.querySelectorAll('.hds-seg-item').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      renderGalleryGrid();
+    }
+
+    function renderGalleryGrid() {
+      const container = document.getElementById('galleryGridContainer');
+      const q = (document.getElementById('gallerySearchInput').value || '').trim().toLowerCase();
+      const filtered = state.photos.filter(p => {
+        if (state.galleryFilter === 'wm' && !p.wm) return false;
+        if (q && !p.id.toLowerCase().includes(q) && !p.proj.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1; padding:24px 0; text-align:center; font-size:13px; color:var(--hds-text-tertiary);">
+            暂无照片 · <button onclick="restoreDemoPhotos()" style="color:var(--focus-amber-ui); font-weight:500;">恢复演示</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => `
+        <div class="gallery-cell" onclick="showToast('${p.proj} · ${p.wm ? 'HUKS #' + p.id : p.tone}')">
+          <svg width="100%" height="100%" viewBox="0 0 90 120" preserveAspectRatio="xMidYMid slice">
+            <rect width="90" height="120" fill="${p.hue}"/>
+            <polygon points="0,84 90,72 90,120 0,120" fill="#14161A"/>
+            <circle cx="54" cy="48" r="10" fill="#E8C9B0"/>
+            <path d="M40,86 C40,64 68,64 68,86 Z" fill="#D8D4CC"/>
+          </svg>
+          <span class="gallery-cell-badge">${p.wm ? '#' + p.id.slice(3) : p.tone}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateSrSlider(val) {
+      document.getElementById('srSplitVal').textContent = val + '%';
+      document.getElementById('srAfterLayer').style.clipPath = `inset(0 0 0 ${val}%)`;
+      document.getElementById('srDivider').style.left = val + '%';
+      document.getElementById('srKnob').style.left = val + '%';
+    }
+
+    function cycleWatermarkProject() {
+      state.wmProjectIndex = (state.wmProjectIndex + 1) % state.wmProjects.length;
+      const proj = state.wmProjects[state.wmProjectIndex];
+      document.getElementById('wmProjectValue').textContent = proj;
+      document.getElementById('wmLineProj').textContent = `30.57°N 104.06°E · ${proj}`;
+    }
+
+    function runVerifySimulation(valid) {
+      const badge = document.getElementById('verifyResultBadge');
+      pulseLockIcon();
+      if (valid) {
+        badge.textContent = '原图未修改';
+        badge.style.color = 'var(--signal-green)';
+        showToast('HUKS 签名校验通过');
+      } else {
+        badge.textContent = '检测到篡改';
+        badge.style.color = 'var(--signal-danger)';
+        showToast('哈希不匹配：图像已被裁剪');
+      }
+    }
+
+    function triggerCeliaIntent(intent) {
+      closeSheet('sheetCelia');
+      if (intent === 'pose') {
+        state.gridIndex = 2;
+        renderGridOverlay();
+        showToast('已切换骨骼构图');
+      } else if (intent === 'watermark') {
+        if (!state.watermarkOn) toggleWatermark();
+        openSheet('sheetWatermark');
+      } else if (intent === 'dual') {
+        switchStage('dual');
+      }
+    }
+
+    /* ==================== Dual-Device Monitor Interactions ==================== */
+    function triggerRemoteFocus(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+      ['dualRemoteReticle', 'dualHostReticle'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        const finalX = (idx === 1 && state.dualMirror) ? (100 - xPct) : xPct;
+        el.style.left = finalX + '%';
+        el.style.top = yPct + '%';
+        el.classList.remove('visible');
+        void el.offsetWidth;
+        el.classList.add('visible');
+        setTimeout(() => el.classList.remove('visible'), 1100);
+      });
+    }
+
+    function setDualTone(toneKey, toneLabel, btn) {
+      document.querySelectorAll('#stage-dual .cam-tone-item').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      ['dualHostSvg', 'dualRemoteSvg'].forEach(id => {
+        const svg = document.getElementById(id);
+        svg.classList.remove('vf-tone-original', 'vf-tone-vivid', 'vf-tone-bright', 'vf-tone-mono');
+        svg.classList.add('vf-tone-' + toneKey);
+      });
+      document.getElementById('dualHostTelemetry').textContent = `24mm · f/1.6 · ${toneLabel}`;
+    }
+
+    function toggleDualMirror() {
+      state.dualMirror = !state.dualMirror;
+      document.getElementById('dualRemoteSvg').classList.toggle('mirror-flipped', state.dualMirror);
+      document.getElementById('btnDualMirror').style.color = state.dualMirror ? 'var(--focus-amber)' : 'var(--cam-white)';
+    }
+
+    function toggleDualTimer() {
+      state.dualTimerSec = state.dualTimerSec === 0 ? 3 : 0;
+      document.getElementById('btnDualTimer').textContent = state.dualTimerSec ? '3s' : '关闭';
+      document.getElementById('btnDualTimer').style.color = state.dualTimerSec ? 'var(--focus-amber)' : 'var(--cam-white)';
+      document.getElementById('dualTimerState').textContent = state.dualTimerSec ? '延时 3s' : '即时快门';
+    }
+
+    let remoteCounting = false;
+    function fireRemoteShutter() {
+      if (remoteCounting) return;
+      if (state.dualTimerSec === 0) {
+        executeDualFlash();
+        return;
+      }
+      remoteCounting = true;
+      let sec = 3;
+      const hostCd = document.getElementById('dualHostCountdown');
+      const remCd = document.getElementById('dualRemoteCountdown');
+      hostCd.textContent = sec;
+      remCd.textContent = sec;
+      hostCd.classList.add('visible');
+      remCd.classList.add('visible');
+
+      const iv = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          hostCd.textContent = sec;
+          remCd.textContent = sec;
+        } else {
+          clearInterval(iv);
+          hostCd.classList.remove('visible');
+          remCd.classList.remove('visible');
+          remoteCounting = false;
+          executeDualFlash();
+        }
+      }, 650);
+    }
+
+    function executeDualFlash() {
+      ['dualHostFlash', 'dualRemoteFlash'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('active');
+        setTimeout(() => el.classList.remove('active'), 95);
+      });
+      state.photos.unshift({
+        id: 'PC-' + Math.floor(1000 + Math.random() * 8999).toString(16).toUpperCase(),
+        time: '09:32',
+        proj: '双机协拍',
+        wm: true,
+        tone: '原色',
+        hue: '#2D3846'
+      });
+      updatePhotoCounters();
+    }
+
+    /* ==================== Service Cards & Live View Demo ==================== */
+    function jumpFromCard(target) {
+      switchStage('phone');
+      if (target === 'grid') {
+        state.gridIndex = 1;
+        renderGridOverlay();
+      } else if (target === 'wm') {
+        if (!state.watermarkOn) toggleWatermark();
+        openSheet('sheetWatermark');
+      } else if (target === 'vivid') {
+        setTone('vivid');
+      } else if (target === 'verify') {
+        openSheet('sheetWatermark');
+        runVerifySimulation(true);
+      }
+    }
+
+    let lvDemoTimer = null;
+    function demoLiveViewCountdown() {
+      clearInterval(lvDemoTimer);
+      let step = 3;
+      const bar = document.getElementById('lvDemoBar');
+      const cap = document.getElementById('lvCapsuleDemoText');
+      const rem = document.getElementById('lvRemainLabel');
+
+      bar.style.width = '100%';
+      cap.textContent = '倒计时 03s';
+      rem.textContent = '剩余 3s';
+
+      lvDemoTimer = setInterval(() => {
+        step -= 1;
+        bar.style.width = ((step / 3) * 100) + '%';
+        if (step > 0) {
+          cap.textContent = `倒计时 0${step}s`;
+          rem.textContent = `剩余 ${step}s`;
+        } else {
+          clearInterval(lvDemoTimer);
+          state.photos.unshift({
+            id: 'PC-9A41',
+            time: '09:33',
+            proj: '锦江三期B2',
+            wm: true,
+            tone: '原色',
+            hue: '#2A3340'
+          });
+          updatePhotoCounters();
+          bar.style.width = '100%';
+          cap.textContent = '监看 · 28ms';
+        }
+      }, 650);
+    }
+
+    /* ==================== Spec Modal ==================== */
+    function openSpecModal() {
+      document.getElementById('specModalMask').classList.add('open');
+    }
+    function closeSpecModal() {
+      document.getElementById('specModalMask').classList.remove('open');
+    }
+
+    /* ==================== Init ==================== */
+    (function init() {
+      renderGridOverlay();
+      applySubjectPosition(152, 232, false);
+      renderGalleryGrid();
+    })();
+  </script>
+</body>
+</html>

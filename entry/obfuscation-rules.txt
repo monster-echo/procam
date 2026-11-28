@@ -1,0 +1,5 @@
+# ProCam keeps its ArkTS APIs stable for the form extension and future HSP splits.
+-enable-property-obfuscation
+-enable-toplevel-obfuscation
+-enable-filename-obfuscation
+-enable-export-obfuscation

@@ -1,0 +1,16 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/GalleryPage",
+    "pages/PhotoDetailPage",
+    "pages/VerifyPage",
+    "pages/ProjectsPage",
+    "pages/ProjectEditPage",
+    "pages/WatermarkEditorPage",
+    "pages/MembershipPage",
+    "pages/DevicesPage",
+    "pages/MonitorPage",
+    "pages/LegalDocPage",
+    "pages/AboutPage"
+  ]
+}

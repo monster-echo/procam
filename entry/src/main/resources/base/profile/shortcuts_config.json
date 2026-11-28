@@ -1,0 +1,30 @@
+{
+  "shortcuts": [
+    {
+      "shortcutId": "shortcut_watermark",
+      "label": "$string:shortcut_watermark",
+      "icon": "$media:ic_shortcut_watermark",
+      "wants": [
+        {
+          "bundleName": "tech.zhongbei.procam",
+          "moduleName": "entry",
+          "abilityName": "EntryAbility",
+          "parameters": { "menuCode": "watermark" }
+        }
+      ]
+    },
+    {
+      "shortcutId": "shortcut_verify",
+      "label": "$string:shortcut_verify",
+      "icon": "$media:ic_shortcut_verify",
+      "wants": [
+        {
+          "bundleName": "tech.zhongbei.procam",
+          "moduleName": "entry",
+          "abilityName": "EntryAbility",
+          "parameters": { "menuCode": "verify" }
+        }
+      ]
+    }
+  ]
+}
