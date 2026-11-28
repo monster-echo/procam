@@ -23,14 +23,7 @@ export struct PrivacyDialog {
   }
 
   build() {
-    Stack() {
-      Column()
-        .width('100%')
-        .height('100%')
-        .backgroundColor('#99000000')
-        .backdropBlur(14)
-
-      Column({ space: 16 }) {
+    Column() {
         Row({ space: 10 }) {
           Stack() {
             Image($r('app.media.ic_watermark'))
@@ -108,15 +101,10 @@ export struct PrivacyDialog {
             .onClick(() => this.onAccept())
         }
         .width('100%')
-      }
-      .width('90%')
-      .constraintSize({ maxWidth: 440 })
-      .padding(22)
-      .borderRadius(22)
-      .backgroundColor($r('app.color.bg_card'))
-      .shadow({ radius: 30, color: 'rgba(0,0,0,0.35)', offsetY: 12 })
+      
     }
     .width('100%')
-    .height('100%')
+    .padding({ left: 20, right: 20, top: 24, bottom: 20 })
+    .backgroundColor($r('app.color.bg_card'))
   }
 }

@@ -98,7 +98,7 @@ export struct SheetHeader {
       }
     }
     .width('100%')
-    .padding({ left: 18, right: 18, top: 4, bottom: 8 })
+    .padding({ left: 18, right: 18, top: 8, bottom: 8 })
   }
 }
 

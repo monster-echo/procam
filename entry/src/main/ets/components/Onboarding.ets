@@ -20,14 +20,7 @@ export struct Onboarding {
   }
 
   build() {
-    Stack() {
-      Column()
-        .width('100%')
-        .height('100%')
-        .backgroundColor('#F20A0A0A')
-        .backdropBlur(16)
-
-      Column() {
+    Column() {
         Row() {
           Text('ProCam')
             .fontSize(15)
@@ -102,11 +95,10 @@ export struct Onboarding {
               this.onFinish();
             }
           })
-      }
-      .width('100%')
-      .height('100%')
+      
     }
     .width('100%')
-    .height('100%')
+    .padding({ left: 20, right: 20, top: 24, bottom: 20 })
+    .backgroundColor('#0A0A0A')
   }
 }

@@ -1340,6 +1340,29 @@ struct Index {
       .width('100%')
       .padding({ left: 10, right: 10, top: 2, bottom: 8 })
       this.deck()
+      Stack()
+        .width(1)
+        .height(1)
+        .opacity(0)
+        .bindSheet(this.showPrivacy, this.privacySheet(), {
+          height: '86%',
+          dragBar: true,
+          showClose: false,
+          preferType: SheetType.BOTTOM,
+          backgroundColor: $r('app.color.bg_card')
+        })
+      Stack()
+        .width(1)
+        .height(1)
+        .opacity(0)
+        .bindSheet(this.showOnboarding, this.onboardingSheet(), {
+          height: SheetSize.LARGE,
+          dragBar: true,
+          showClose: false,
+          preferType: SheetType.BOTTOM,
+          backgroundColor: '#0A0A0A'
+        })
+
     }
     .width('100%')
     .height('100%')
@@ -1365,10 +1388,62 @@ struct Index {
       .alignItems(HorizontalAlign.Center)
 
       this.sidePanel()
+      Stack()
+        .width(1)
+        .height(1)
+        .opacity(0)
+        .bindSheet(this.showPrivacy, this.privacySheet(), {
+          height: '86%',
+          dragBar: true,
+          showClose: false,
+          preferType: SheetType.BOTTOM,
+          backgroundColor: $r('app.color.bg_card')
+        })
+      Stack()
+        .width(1)
+        .height(1)
+        .opacity(0)
+        .bindSheet(this.showOnboarding, this.onboardingSheet(), {
+          height: SheetSize.LARGE,
+          dragBar: true,
+          showClose: false,
+          preferType: SheetType.BOTTOM,
+          backgroundColor: '#0A0A0A'
+        })
+
     }
     .width('100%')
     .height('100%')
     .backgroundColor('#0A0A0A')
+  }
+
+  @Builder
+  privacySheet() {
+    PrivacyDialog({
+      onAccept: () => {
+        this.store.acceptPrivacy().then(() => {
+          this.showPrivacy = false;
+          this.showOnboarding = !this.store.settings.onboardingDone;
+          this.refreshTimeAndLocation().catch(() => {});
+        });
+      },
+      onDecline: () => {
+        this.context?.terminateSelf().catch(() => {});
+      },
+      onOpenDoc: (key: string) => this.openDoc(key)
+    })
+  }
+
+  @Builder
+  onboardingSheet() {
+    Onboarding({
+      onFinish: () => {
+        this.store.completeOnboarding().then(() => {
+          this.showOnboarding = false;
+          this.refreshTimeAndLocation().catch(() => {});
+        });
+      }
+    })
   }
 
   build() {
@@ -1427,32 +1502,29 @@ struct Index {
         .hitTestBehavior(HitTestMode.None)
       }
 
-      if (this.showPrivacy) {
-        PrivacyDialog({
-          onAccept: () => {
-            this.store.acceptPrivacy().then(() => {
-              this.showPrivacy = false;
-              this.showOnboarding = !this.store.settings.onboardingDone;
-              this.refreshTimeAndLocation().catch(() => {});
-            });
-          },
-          onDecline: () => {
-            this.context?.terminateSelf().catch(() => {});
-          },
-          onOpenDoc: (key: string) => this.openDoc(key)
+      Stack()
+        .width(1)
+        .height(1)
+        .opacity(0)
+        .bindSheet(this.showPrivacy, this.privacySheet(), {
+          height: '86%',
+          dragBar: true,
+          showClose: false,
+          preferType: SheetType.BOTTOM,
+          backgroundColor: $r('app.color.bg_card')
         })
-      }
+      Stack()
+        .width(1)
+        .height(1)
+        .opacity(0)
+        .bindSheet(this.showOnboarding, this.onboardingSheet(), {
+          height: SheetSize.LARGE,
+          dragBar: true,
+          showClose: false,
+          preferType: SheetType.BOTTOM,
+          backgroundColor: '#0A0A0A'
+        })
 
-      if (this.showOnboarding) {
-        Onboarding({
-          onFinish: () => {
-            this.store.completeOnboarding().then(() => {
-              this.showOnboarding = false;
-              this.refreshTimeAndLocation().catch(() => {});
-            });
-          }
-        })
-      }
     }
     .width('100%')
     .height('100%')
@@ -1531,6 +1603,7 @@ struct Index {
         this.showCollab = false;
       }
     })
+
   }
 
   @Builder
