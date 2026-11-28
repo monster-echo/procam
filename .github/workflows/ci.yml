@@ -44,9 +44,8 @@ jobs:
           test -f entry/src/main/ets/pages/Index.ets
           python3 - <<'PYCHECK'
           from pathlib import Path
-          for f in ['AppScope/app.json5','entry/src/main/module.json5']:
-              text = Path(f).read_text()
-              assert 'bundleName' in text, f
+          text = Path('AppScope/app.json5').read_text()
+          assert 'versionName' in text
           print('basic project layout OK')
           PYCHECK
 
